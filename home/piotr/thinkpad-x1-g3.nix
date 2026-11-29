@@ -406,6 +406,7 @@ in
     inherit (pkgs.unstable.nixVersions) latest;
     inherit (pkgs) claude-code;
     inherit (pkgs.unstable) mochi;
+    inherit (pkgs) zeroclaw;
   };
 
   programs.bash = {
