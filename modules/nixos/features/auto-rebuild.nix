@@ -65,6 +65,9 @@ in
   };
 
   config = lib.mkIf cfg.enable {
+    # Catch up on a run missed while the host was off, once it boots.
+    systemd.timers.nix-config-auto-rebuild.timerConfig.Persistent = true;
+
     systemd.services.nix-config-auto-rebuild = {
       description = "Rebuild ${config.networking.hostName} from ${cfg.flakeDir} when main moved";
       after = [ "network-online.target" ];
