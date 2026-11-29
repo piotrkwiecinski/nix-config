@@ -11,6 +11,7 @@
     wifi-watchdog = ../modules/nixos/features/wifi-watchdog.nix;
     home-cache = ../modules/nixos/features/home-cache.nix;
     hyprland = ../modules/nixos/features/hyprland.nix;
+    cosmic = ../modules/nixos/features/cosmic.nix;
     auto-rebuild = ../modules/nixos/features/auto-rebuild.nix;
   };
 }

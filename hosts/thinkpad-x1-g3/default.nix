@@ -14,6 +14,7 @@
     ./hardware-configuration.nix
     outputs.nixosModules.desktop
     outputs.nixosModules.hyprland
+    outputs.nixosModules.cosmic
     outputs.nixosModules.home-cache
     inputs.private-nix-config.nixosModules.thinkpad-x1-g3-secrets
     inputs.private-nix-config.nixosModules.thinkpad-x1-g3

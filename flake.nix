@@ -45,6 +45,13 @@
     };
 
     claude-code-overlay.url = "github:sadjow/claude-code-nix";
+
+    cosmic-manager = {
+      url = "github:HeitorAugustoLN/cosmic-manager";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.home-manager.follows = "home-manager";
+      inputs.flake-parts.follows = "flake-parts";
+    };
   };
 
   outputs =

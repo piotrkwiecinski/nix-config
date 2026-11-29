@@ -232,6 +232,7 @@ in
     ./profiles/workstation.nix
     ./features/mpv.nix
     ./features/desktop/hyprland
+    ./features/desktop/cosmic
   ];
 
   home = {
