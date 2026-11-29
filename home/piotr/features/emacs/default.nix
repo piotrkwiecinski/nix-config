@@ -54,7 +54,6 @@
         pkgs.claude-code-ide
         pkgs.claude-code-ide-companion
         ghostel
-        pkgs.magento-cache-clean-el
         ob-php
       ];
   };

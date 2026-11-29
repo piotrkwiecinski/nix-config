@@ -2,7 +2,7 @@
   "nodes": {
     "buildbot-nix": {
       "inputs": {
-        "nixpkgs": "nixpkgs_5",
+        "nixpkgs": "nixpkgs_4",
         "treefmt-nix": "treefmt-nix"
       },
       "locked": {
@@ -23,7 +23,7 @@
       "inputs": {
         "flake-parts": "flake-parts_2",
         "home-manager": "home-manager_2",
-        "nixpkgs": "nixpkgs_6",
+        "nixpkgs": "nixpkgs_5",
         "rust-overlay": "rust-overlay"
       },
       "locked": {
@@ -87,11 +87,11 @@
         "nixpkgs-stable": "nixpkgs-stable"
       },
       "locked": {
-        "lastModified": 1795850262,
-        "narHash": "sha256-GvQQ+GXuLGWjpDxr9bP4D4QKksLutCa5F1g8JqTNPEQ=",
+        "lastModified": 1795973570,
+        "narHash": "sha256-ZtAEYU7FvmLqgo9MVKX5rh5I24gU4lzq2y4GNyuQEYE=",
         "owner": "nix-community",
         "repo": "emacs-overlay",
-        "rev": "0a34f1e1afa9308f294859e7f9cf86b0908dce85",
+        "rev": "5e865238c0cea07664f89d573ac5ee0ca9a1a898",
         "type": "github"
       },
       "original": {
@@ -217,24 +217,6 @@
         "type": "github"
       }
     },
-    "magento-overlay": {
-      "inputs": {
-        "nixpkgs": "nixpkgs_3"
-      },
-      "locked": {
-        "lastModified": 1795549507,
-        "narHash": "sha256-BTGtcTp1CkcHOtJVf2BytOFBcd/S6AA1GoPFbRNQMLM=",
-        "owner": "codemanufacture",
-        "repo": "magento-package-overlay",
-        "rev": "d911566d3565737531280278e344fa840d15c883",
-        "type": "github"
-      },
-      "original": {
-        "owner": "codemanufacture",
-        "repo": "magento-package-overlay",
-        "type": "github"
-      }
-    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1795371335,
@@ -283,11 +265,11 @@
     },
     "nixpkgs-stable": {
       "locked": {
-        "lastModified": 1795502373,
-        "narHash": "sha256-CiSQ3/bsP5gXG2SQzOgwhqwl9MkBRhQQqJd3YmpaYL4=",
+        "lastModified": 1795745122,
+        "narHash": "sha256-Gja9/QSid9d+cZFxkfouWo1V75Sm04sSFXQ9ZpwERXs=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "5b31ff946309736077f0c4ee23bb85d0a0a1c181",
+        "rev": "2ced669bc364aaadc953d5891c0d3edb6f521a00",
         "type": "github"
       },
       "original": {
@@ -344,22 +326,6 @@
     },
     "nixpkgs_3": {
       "locked": {
-        "lastModified": 1795269618,
-        "narHash": "sha256-T4TtPzVWEJdZ2y8IFZiw/qwLfzKheI/+xi30AMxmqM4=",
-        "owner": "NixOS",
-        "repo": "nixpkgs",
-        "rev": "b5194e0b5b11b5a72c2809ba262451d53a3c19b6",
-        "type": "github"
-      },
-      "original": {
-        "owner": "NixOS",
-        "ref": "master",
-        "repo": "nixpkgs",
-        "type": "github"
-      }
-    },
-    "nixpkgs_4": {
-      "locked": {
         "lastModified": 1795502373,
         "narHash": "sha256-CiSQ3/bsP5gXG2SQzOgwhqwl9MkBRhQQqJd3YmpaYL4=",
         "owner": "NixOS",
@@ -374,7 +340,7 @@
         "type": "github"
       }
     },
-    "nixpkgs_5": {
+    "nixpkgs_4": {
       "locked": {
         "lastModified": 1783220960,
         "narHash": "sha256-8bCJaPlqwMBvuCs5eUC2nBlbFxXTBR0pmsy5PZUPRCU=",
@@ -391,7 +357,7 @@
         "url": "https://github.com/NixOS/nixpkgs"
       }
     },
-    "nixpkgs_6": {
+    "nixpkgs_5": {
       "locked": {
         "lastModified": 1767116409,
         "narHash": "sha256-5vKw92l1GyTnjoLzEagJy5V5mDFck72LiQWZSOnSicw=",
@@ -441,8 +407,7 @@
         "flake-parts": "flake-parts",
         "hardware": "hardware",
         "home-manager": "home-manager",
-        "magento-overlay": "magento-overlay",
-        "nixpkgs": "nixpkgs_4",
+        "nixpkgs": "nixpkgs_3",
         "nixpkgs-unstable": "nixpkgs-unstable",
         "nixpkgs-unstable-cuda": "nixpkgs-unstable-cuda",
         "private-nix-config": "private-nix-config",

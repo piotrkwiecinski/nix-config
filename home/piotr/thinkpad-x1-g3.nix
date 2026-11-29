@@ -129,11 +129,8 @@ let
 
   updateClaudeCodeScript = mkAutoUpdateScript {
     name = "update-claude-code-flake";
-    inputsToUpdate = [
-      "claude-code-overlay"
-      "magento-overlay"
-    ];
-    commitMessage = "flake: auto-update claude-code-overlay and magento-overlay";
+    inputsToUpdate = [ "claude-code-overlay" ];
+    commitMessage = "flake: auto-update claude-code-overlay";
   };
 
   # nixpkgs-unstable-cuda on its own, about once a month. services.ollama takes
@@ -474,7 +471,7 @@ in
 
   systemd.user.services.update-claude-code-flake = {
     Unit = {
-      Description = "Auto-update claude-code-overlay and magento-overlay flake inputs";
+      Description = "Auto-update claude-code-overlay flake input";
       After = [ "network-online.target" ];
       Wants = [ "network-online.target" ];
       # The run activates the generation that redefines this unit; keep the
@@ -497,7 +494,7 @@ in
   };
 
   systemd.user.timers.update-claude-code-flake = {
-    Unit.Description = "Timer for claude-code-overlay and magento-overlay update";
+    Unit.Description = "Timer for claude-code-overlay update";
     Timer = {
       OnCalendar = [
         "*-*-* 08:00:00"

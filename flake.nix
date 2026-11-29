@@ -45,7 +45,6 @@
     };
 
     claude-code-overlay.url = "github:sadjow/claude-code-nix";
-    magento-overlay.url = "github:codemanufacture/magento-package-overlay";
   };
 
   outputs =

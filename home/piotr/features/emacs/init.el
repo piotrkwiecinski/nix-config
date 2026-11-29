@@ -828,7 +828,6 @@ $0`(yas-escape-text yas-selected-text)`")
   :config
   (magento2-yasnippets-auto-insert-setup))
 
-;; trivialBuild package: no generated autoloads.
 (use-package magento-cache-clean
   :commands (magento-cache-clean
              magento-cache-clean-watch
