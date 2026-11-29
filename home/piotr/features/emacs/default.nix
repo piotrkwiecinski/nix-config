@@ -28,6 +28,18 @@
     config = ./init.el;
     package = pkgs.unstable.emacs31-pgtk;
     alwaysEnsure = true;
+    # Let auto-detection fall back to the Nix cache-clean, after the project's
+    # vendor/bin one and anything on exec-path. Its cache-clean.js is a wrapper
+    # with node built in, so it doesn't need node on exec-path.
+    override = _: super: {
+      magento-cache-clean = super.magento-cache-clean.overrideAttrs (old: {
+        postPatch = (old.postPatch or "") + ''
+          substituteInPlace magento-cache-clean.el \
+            --replace-fail '("cache-clean.js" . t))' \
+              '("cache-clean.js" . t) ("${pkgs.unstable.magento-cache-clean}/bin/cache-clean.js" . nil))'
+        '';
+      });
+    };
     extraEmacsPackages =
       epkgs: with epkgs; [
         (treesit-grammars.with-grammars (ts: [
