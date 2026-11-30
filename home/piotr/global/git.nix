@@ -35,28 +35,30 @@
       let
         hasSopsTemplate =
           name: (config ? sops) && (config.sops ? templates) && (config.sops.templates ? ${name});
+
+        # Forgejo remotes come in both scp-style and ssh:// URL forms; a
+        # hasconfig glob matches only one, so each rule is listed for both.
+        forgejoConditions = [
+          "hasconfig:remote.*.url:forgejo@forgejo.homeserver.local:*/**"
+          "hasconfig:remote.*.url:ssh://forgejo@forgejo.homeserver.local/**"
+        ];
+        forgejoRule = attrs: map (condition: attrs // { inherit condition; }) forgejoConditions;
       in
       # Forgejo homeserver - fallback for hosts without sops
-      lib.optionals (!(hasSopsTemplate "git-forgejo-homeserver.inc")) [
-        {
-          condition = "hasconfig:remote.*.url:forgejo@forgejo.homeserver.local:*/**";
-          contents = {
-            user = {
-              email = "piotr@noreply.forgejo.homeserver.local";
-              signingKey = "EC0DE1CB9D5258B4";
-            };
-            commit.gpgSign = true;
-            tag.gpgSign = true;
-            core.sshCommand = "ssh -i ~/.ssh/forgejo_homeserver";
+      lib.optionals (!(hasSopsTemplate "git-forgejo-homeserver.inc")) (forgejoRule {
+        contents = {
+          user = {
+            email = "piotr@noreply.forgejo.homeserver.local";
+            signingKey = "EC0DE1CB9D5258B4";
           };
-        }
-      ]
-      ++ lib.optionals (hasSopsTemplate "git-forgejo-homeserver.inc") [
-        {
-          condition = "hasconfig:remote.*.url:forgejo@forgejo.homeserver.local:*/**";
-          path = config.sops.templates."git-forgejo-homeserver.inc".path;
-        }
-      ]
+          commit.gpgSign = true;
+          tag.gpgSign = true;
+          core.sshCommand = "ssh -i ~/.ssh/forgejo_homeserver";
+        };
+      })
+      ++ lib.optionals (hasSopsTemplate "git-forgejo-homeserver.inc") (forgejoRule {
+        path = config.sops.templates."git-forgejo-homeserver.inc".path;
+      })
       # GitHub - fallback for hosts without sops. Listed after Forgejo so the
       # GitHub identity wins in repos that mirror to both.
       ++ lib.optionals (!(hasSopsTemplate "git-personal-github.inc")) [
