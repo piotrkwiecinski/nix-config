@@ -32,7 +32,7 @@ Private configuration and all encrypted secrets live in a separate flake, =nix-c
 - [[https://www.samba.org/][Samba]] - File shares for the LAN
 
 *** thinkpad-x1-g3
-- [[https://traefik.io/][Traefik]] - Local HTTPS reverse proxy for development (devenv and Docker), bound to loopback
+- [[https://traefik.io/][Traefik]] - Local HTTPS reverse proxy for development (devenv and file-provider routes), bound to loopback
 - [[https://thekelleys.org.uk/dnsmasq/doc.html][dnsmasq]] - Wildcard =*.test= / =*.loc= → 127.0.0.1 for Traefik, reached only through a systemd-resolved DNS delegate
 - [[https://github.com/StevenBlack/hosts][StevenBlack hosts]] - Ad/tracker blocklist in =/etc/hosts=
 - [[https://ollama.com/][Ollama]] - Local LLMs on the NVIDIA GPU
@@ -43,7 +43,7 @@ Private configuration and all encrypted secrets live in a separate flake, =nix-c
 
 *** Networking and security
 - *DNS*: all hosts use [[https://www.freedesktop.org/software/systemd/man/latest/systemd-resolved.service.html][systemd-resolved]]. NetworkManager hands it each connection's DHCP/VPN servers, and Tailscale registers MagicDNS as a split-DNS route for the tailnet only, so short names like =homerpilab= work. mDNS (=*.local=, Samba discovery) stays with Avahi; resolved's own mDNS and LLMNR are off. The thinkpad publishes =thinkpad-x1-g3.local= on Wi-Fi, which the Pis use for their remote builder.
-- *Firewall*: =tailscale0= is trusted everywhere. On the LAN, homeserver only opens SSH, Samba and 80/443; everything else (Tailscale HTTPS ports) is Tailscale-only. homerpilab opens only SSH and Samba on the LAN; rest-server and Harmonia are Tailscale-only. On the thinkpad, dev ports are open only on Docker bridges, and Docker publishes ports on 127.0.0.1.
+- *Firewall*: =tailscale0= is trusted everywhere. On the LAN, homeserver only opens SSH, Samba and 80/443; everything else (Tailscale HTTPS ports) is Tailscale-only. homerpilab opens only SSH and Samba on the LAN; rest-server and Harmonia are Tailscale-only. On the thinkpad, containers run under rootless Podman, whose published ports are host sockets behind the firewall; no dev ports are opened.
 - *SSH*: key-only, no keyboard-interactive auth, no root login. The Pis pin the thinkpad's host key. Agent forwarding is off by default.
 
 ** Usage

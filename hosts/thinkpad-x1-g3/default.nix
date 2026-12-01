@@ -173,31 +173,15 @@
     networkmanager-openvpn
   ];
 
-  # Dev ports for containers calling back into the host (e.g. Xdebug on 9003);
-  # only open on the docker bridges, never on Wi-Fi.
-  networking.firewall.interfaces =
-    let
-      devPorts.allowedTCPPorts = [
-        3000
-        9001
-        9003
-        9090
-        9000
-        8123
-        8282
-      ];
-    in
-    {
-      docker0 = devPorts;
-      "br-+" = devPorts; # user-defined docker networks (iptables wildcard)
-      # `tailscale serve` (https://thinkpad-x1-g3.<tailnet>.ts.net) listens
-      # on the tailnet address itself, behind the firewall
-      tailscale0.allowedTCPPorts = [ 443 ];
-    };
+  # `tailscale serve` (https://thinkpad-x1-g3.<tailnet>.ts.net) listens on
+  # the tailnet address itself, behind the firewall. Rootless podman has no
+  # host bridge: pasta delivers container-to-host traffic (e.g. Xdebug on
+  # host.containers.internal:9003) as local connections, so no dev ports open.
+  networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ 443 ];
 
   # With resolved, tailscale registers MagicDNS as a split-DNS route for the
-  # tailnet only. Subnet routes stay off so they cannot shadow OpenVPN or
-  # docker networks.
+  # tailnet only. Subnet routes stay off so they cannot shadow OpenVPN or the
+  # container networks.
   services.tailscale.extraSetFlags = [
     "--accept-dns=true"
     "--accept-routes=false"
@@ -219,7 +203,7 @@
 
   # Resolve *.local (homeserver.local, homerpilab.local) outside of gvfs too,
   # and publish thinkpad-x1-g3.local for the Pis' remote builder. Only on
-  # Wi-Fi, so docker bridge and tailscale addresses are not advertised.
+  # Wi-Fi, so container and tailscale addresses are not advertised.
   services.avahi = {
     nssmdns4 = true;
     allowInterfaces = [ "wlp0s20f3" ];
@@ -379,6 +363,7 @@
     # sees its quick-unlock action (share/polkit-1/actions).
     inherit (pkgs)
       beyond-identity
+      docker-compose
       gnome-tweaks
       keepassxc
       tmux
@@ -389,13 +374,17 @@
       ;
   };
 
-  virtualisation.docker = {
+  # Rootless podman: containers run as piotr from the socket-activated user
+  # service, no daemon and no root-equivalent group. `docker` is the podman
+  # shim, and `docker compose` hands off to docker-compose, which talks to the
+  # user socket. Published ports are ordinary pasta sockets on the host, so
+  # the NixOS firewall covers them.
+  virtualisation.podman = {
     enable = true;
-    enableOnBoot = false;
-    # Published ports (-p 3306:3306) bypass the NixOS firewall; keep them local
-    daemon.settings.ip = "127.0.0.1";
+    dockerCompat = true;
+    defaultNetwork.settings.dns_enabled = true;
   };
-  users.extraGroups.docker.members = [ "piotr" ];
+  environment.sessionVariables.DOCKER_HOST = "unix:///run/user/1000/podman/podman.sock";
 
   # PRIME offload env vars are required because the Ollama systemd service
   # doesn't automatically use the dGPU (unlike user-session apps).
@@ -429,7 +418,6 @@
 
   services.traefik = {
     enable = true;
-    group = "docker";
 
     staticConfigFile = (pkgs.formats.toml { }).generate "traefik-static.toml" {
       api = {
@@ -451,11 +439,6 @@
           reusePort = true;
         };
       };
-      providers.docker = {
-        watch = true;
-        network = "local-dev-proxy";
-        exposedByDefault = false;
-      };
       providers.file = {
         directory = "/home/piotr/.config/traefik/dynamic";
         watch = true;
@@ -470,28 +453,7 @@
     };
   };
 
-  systemd.services.docker-network-local-dev-proxy = {
-    description = "Create local-dev-proxy Docker network";
-    after = [ "docker.service" ];
-    requires = [ "docker.service" ];
-    wantedBy = lib.mkForce [ "docker.service" ];
-    path = [ pkgs.docker ];
-    script = ''
-      docker network inspect local-dev-proxy >/dev/null 2>&1 || docker network create local-dev-proxy
-    '';
-    serviceConfig = {
-      Type = "oneshot";
-      RemainAfterExit = true;
-    };
-  };
-
   systemd.services.traefik = {
-    after = [
-      "docker.service"
-      "docker-network-local-dev-proxy.service"
-    ];
-    requires = [ "docker.service" ];
-    wants = [ "docker-network-local-dev-proxy.service" ];
     serviceConfig = {
       ProtectHome = lib.mkForce "tmpfs";
       BindReadOnlyPaths = [ "/home/piotr/.config/traefik/dynamic" ];
