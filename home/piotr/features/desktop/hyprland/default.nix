@@ -321,7 +321,7 @@ in
         format-connected = "󰂱 {num_connections}";
         tooltip-format-connected = "{device_enumerate}";
         tooltip-format-enumerate-connected = "{device_alias}";
-        on-click = app "ghostty -e bluetui";
+        on-click = app "emacsclient -c -e '(bluetooth-list-devices)'";
       };
       tray.spacing = 8;
     };
@@ -544,7 +544,6 @@ in
 
   home.packages = with pkgs; [
     brightnessctl
-    bluetui
     grim
     hyprpaper
     networkmanagerapplet # nm-applet, nm-connection-editor

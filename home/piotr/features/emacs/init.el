@@ -606,6 +606,9 @@ $0`(yas-escape-text yas-selected-text)`")
 
 (use-package uuidgen)
 
+;; BlueZ over D-Bus: M-x bluetooth-list-devices
+(use-package bluetooth)
+
 (use-package envrc
   :custom
   ;; Block at most 2s waiting for direnv, then continue asynchronously,
