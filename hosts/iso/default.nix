@@ -14,7 +14,7 @@
 
   environment.systemPackages = with pkgs; [
     # -- Editor & AI --
-    unstable.emacs30-pgtk
+    unstable.emacs-pgtk
     claude-code
     git
 

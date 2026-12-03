@@ -2,6 +2,7 @@
 # stay in hosts/<name>.
 {
   config,
+  lib,
   pkgs,
   inputs,
   ...
@@ -24,6 +25,11 @@
   # Mainline kernel is in cache.nixos.org; the nixos-hardware vendor kernel
   # (linux-rpi) is not and takes hours to build
   boot.kernelPackages = pkgs.linuxPackages;
+
+  # The installer's profiles/base.nix enables ZFS; the Pis have no pool (ext4
+  # root, vfat firmware), so skip the module build and the 26.11
+  # forceImportRoot warning.
+  boot.supportedFilesystems.zfs = lib.mkForce false;
 
   # Headless: vc4 HDMI audio defers forever on the firmware DT + mainline
   # kernel (-EPROBE_DEFER on the DMA channel), so vc4 rebinds in a loop and

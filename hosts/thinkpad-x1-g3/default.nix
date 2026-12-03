@@ -206,10 +206,12 @@
   # Wi-Fi, so container and tailscale addresses are not advertised.
   services.avahi = {
     nssmdns4 = true;
-    allowInterfaces = [ "wlp0s20f3" ];
-    publish = {
-      enable = true;
-      addresses = true;
+    settings = {
+      server.allow-interfaces = [ "wlp0s20f3" ];
+      publish = {
+        disable-publishing = false;
+        publish-addresses = true;
+      };
     };
   };
   environment.gnome.excludePackages = builtins.attrValues {
