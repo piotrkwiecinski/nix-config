@@ -249,15 +249,9 @@ in
         unit_system = "metric";
         time_zone = "Europe/Rome";
       };
-      http = {
-        server_host = "127.0.0.1";
-        server_port = 8123;
-        use_x_forwarded_for = true;
-        trusted_proxies = [
-          "127.0.0.1"
-          "::1"
-        ];
-      };
+      # http (bind 127.0.0.1:8123, trust the local nginx proxy) was migrated
+      # by HA into /var/lib/hass/.storage/http and is managed in the UI under
+      # Settings > System > Network; a yaml http: block is now ignored.
       mobile_app = { };
     };
   };
