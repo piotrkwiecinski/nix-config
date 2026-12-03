@@ -145,7 +145,8 @@ restore_paperless() {
   runuser -u postgres -- pg_dump paperless >"$dir/db.pre-restore-$stamp.sql"
   mv "$dir/media" "$dir/media.pre-restore-$stamp"
   [ ! -e "$dir/index" ] || mv "$dir/index" "$dir/index.pre-restore-$stamp"
-  install -d -o paperless -g paperless "$dir/media"
+  # paperless-ngx 3 reindexes into an existing directory and fails without one
+  install -d -o paperless -g paperless "$dir/media" "$dir/index"
   recreate_paperless_db
 
   paperless-manage migrate
