@@ -1,29 +1,10 @@
 {
   "nodes": {
-    "buildbot-nix": {
-      "inputs": {
-        "nixpkgs": "nixpkgs_4",
-        "treefmt-nix": "treefmt-nix"
-      },
-      "locked": {
-        "lastModified": 1792306534,
-        "narHash": "sha256-o6UTiV5SCTIMFvOTxDb1HA0AsTOudcq4yPFm3TkLYI4=",
-        "owner": "nix-community",
-        "repo": "buildbot-nix",
-        "rev": "3dac4ca086a525086dd63b425bf23a1f732bd73e",
-        "type": "github"
-      },
-      "original": {
-        "owner": "nix-community",
-        "repo": "buildbot-nix",
-        "type": "github"
-      }
-    },
     "calstart": {
       "inputs": {
         "flake-parts": "flake-parts_2",
         "home-manager": "home-manager_2",
-        "nixpkgs": "nixpkgs_5",
+        "nixpkgs": "nixpkgs_4",
         "rust-overlay": "rust-overlay"
       },
       "locked": {
@@ -243,6 +224,27 @@
         "type": "github"
       }
     },
+    "nixbot": {
+      "inputs": {
+        "nixpkgs": [
+          "private-nix-config",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796279545,
+        "narHash": "sha256-KapD+CB0ot7jPfP1W6IwdEYjGKacsDql4JA1KuJmvWQ=",
+        "owner": "Mic92",
+        "repo": "nixbot",
+        "rev": "21b4bfd2c669e576d98c4ebe7587671d1c4c59fc",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Mic92",
+        "repo": "nixbot",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1796090349,
@@ -368,23 +370,6 @@
     },
     "nixpkgs_4": {
       "locked": {
-        "lastModified": 1783220960,
-        "narHash": "sha256-8bCJaPlqwMBvuCs5eUC2nBlbFxXTBR0pmsy5PZUPRCU=",
-        "ref": "nixos-unstable-small",
-        "rev": "b6a8333e603a265243a6dc64515a6039a0e5f2b5",
-        "shallow": true,
-        "type": "git",
-        "url": "https://github.com/NixOS/nixpkgs"
-      },
-      "original": {
-        "ref": "nixos-unstable-small",
-        "shallow": true,
-        "type": "git",
-        "url": "https://github.com/NixOS/nixpkgs"
-      }
-    },
-    "nixpkgs_5": {
-      "locked": {
         "lastModified": 1767116409,
         "narHash": "sha256-5vKw92l1GyTnjoLzEagJy5V5mDFck72LiQWZSOnSicw=",
         "owner": "NixOS",
@@ -401,9 +386,9 @@
     },
     "private-nix-config": {
       "inputs": {
-        "buildbot-nix": "buildbot-nix",
         "calstart": "calstart",
         "flake-parts": "flake-parts_3",
+        "nixbot": "nixbot",
         "nixpkgs": [
           "nixpkgs"
         ],
@@ -412,11 +397,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796339797,
-        "narHash": "sha256-X8GPr3EGOfxlM4zMQdsOl573fLFN9hU1D8R2nFSN2kc=",
+        "lastModified": 1796340570,
+        "narHash": "sha256-r/UL+X8Rn5tJRsHuVq34jNel2DtM9eWdLd0AzhS9OmU=",
         "owner": "piotrkwiecinski",
         "repo": "nix-config-private",
-        "rev": "e25d58671b4b7ac75eeb191e21cfc826d3340048",
+        "rev": "8006a58c2dd25bfc26b068af24b29582e427c7be",
         "type": "github"
       },
       "original": {
@@ -440,7 +425,7 @@
         "private-nix-config": "private-nix-config",
         "sops-nix": "sops-nix",
         "systems": "systems_2",
-        "treefmt-nix": "treefmt-nix_2"
+        "treefmt-nix": "treefmt-nix"
       }
     },
     "rust-overlay": {
@@ -516,28 +501,6 @@
       }
     },
     "treefmt-nix": {
-      "inputs": {
-        "nixpkgs": [
-          "private-nix-config",
-          "buildbot-nix",
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1791885023,
-        "narHash": "sha256-C3alQ2MEt0zVrUSho5NUDo3jmhbff72++bfwoqT9Omo=",
-        "owner": "numtide",
-        "repo": "treefmt-nix",
-        "rev": "0d6d739a833ba9a9c93034862e4a7b061a062a1c",
-        "type": "github"
-      },
-      "original": {
-        "owner": "numtide",
-        "repo": "treefmt-nix",
-        "type": "github"
-      }
-    },
-    "treefmt-nix_2": {
       "inputs": {
         "nixpkgs": [
           "nixpkgs"
