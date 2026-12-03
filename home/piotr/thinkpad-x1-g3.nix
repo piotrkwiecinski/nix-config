@@ -8,7 +8,7 @@
 let
   flakeDir = "/home/piotr/projects/personal/nix-config";
 
-  # Preflight shared by both auto-update services. Bails out (exit 0, so the
+  # Preflight shared by all auto-update services. Bails out (exit 0, so the
   # unit is not marked failed) when it is unsafe to run:
   #
   #   * another auto-update run is already in flight -- the two timers can
@@ -47,7 +47,7 @@ let
     fi
   '';
 
-  # Shared body for both auto-update services.
+  # Shared body for all auto-update services.
   #
   # `nixos-rebuild switch` activates home-manager, which restarts every user
   # unit whose definition changed -- and since flake.lock has just moved, that
@@ -157,9 +157,7 @@ let
 
   updateFlakeInputsScript = mkAutoUpdateScript {
     name = "update-flake-inputs";
-    # nixpkgs-unstable-cuda is deliberately absent: services.ollama pulls
-    # ollama-cuda from it, and bumping it can break the whole system build
-    # with "CUDA Toolkit not found" in ggml-cuda.
+    # nixpkgs-unstable-cuda is deliberately absent; see updateCudaScript.
     inputsToUpdate = [
       "nixpkgs"
       "nixpkgs-unstable"
@@ -247,8 +245,8 @@ in
     MAGENTO_CLOUD_CLI_API_WRITE_USER_SSH_CONFIG = "0";
   };
 
-  # Sets XDG_{CACHE,CONFIG,DATA,STATE}_HOME. Switch to the NixOS
-  # xdg.directories module once it reaches stable nixpkgs (not in 26.05).
+  # Sets XDG_{CACHE,CONFIG,DATA,STATE}_HOME. TODO: switch to the NixOS
+  # xdg.directories module, which stable nixpkgs has since 26.11.
   xdg.enable = true;
 
   # Configure scdaemon to not hold exclusive access to YubiKey,
@@ -402,7 +400,6 @@ in
     inherit (pkgs.unstable) davinci-resolve;
     inherit (pkgs.unstable.nerd-fonts) symbols-only;
     inherit (pkgs.unstable.jetbrains) idea;
-    inherit (pkgs) typescript-language-server;
     inherit (pkgs.unstable.nixVersions) latest;
     inherit (pkgs) claude-code;
     inherit (pkgs.unstable) mochi;
@@ -411,8 +408,7 @@ in
 
   programs.bash = {
     # Source the sops-rendered Ollama env file in login shells (terminals,
-    # SSH sessions).  Graphical apps get OLLAMA_API_KEY via the
-    # ollama-env systemd user service instead.
+    # SSH sessions).
     profileExtra = ''
       if [ -f "$HOME/.config/ollama/env" ]; then
         . "$HOME/.config/ollama/env"
@@ -534,7 +530,7 @@ in
   };
 
   # Shares the auto-update lock and preflight, so it skips while another
-  # update, a review-deploy, a manual nixos-rebuild or a dirty tree is in the
+  # update, a manual nixos-rebuild or a dirty tree is in the
   # way. Its slot (Mon/Thu 10:30) avoids the other timers' firings.
   systemd.user.services.update-cuda-flake = {
     Unit = {

@@ -19,7 +19,7 @@ Sensitive configuration lives in `nix-config-private` (the private GitHub flake 
 - Work-related SSH/Git configs
 
 Secrets are encrypted with age. Key types by host:
-- homeserver: SSH host key (`/etc/ssh/ssh_host_ed25519_key`)
+- homeserver, homerpilab: SSH host key (`/etc/ssh/ssh_host_ed25519_key`)
 - thinkpad-x1-g3: Standalone age key (`/var/lib/sops-nix/key.txt`)
 
 ## Commits touching the private flake input

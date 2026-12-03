@@ -1,5 +1,4 @@
 ;;; init.el -*- lexical-binding: t; -*-
-(add-to-list 'load-path (locate-user-emacs-file "lisp"))
 (add-to-list 'load-path (locate-user-emacs-file "lisp-private"))
 
 ;; Load on :bind/:hook/:commands/:mode autoloads; startup-critical packages use :demand.
@@ -294,10 +293,13 @@
   :custom
   (olivetti-body-width 120)
   :hook ((elfeed-show-mode . olivetti-mode)
-         (olivetti-mode . hide-mode-line-mode)))
+         (olivetti-mode . pk--olivetti-sync-mode-line)))
 
-(use-package hide-mode-line
-  :hook (elfeed-show-mode . hide-mode-line-mode))
+(use-package hide-mode-line)
+
+(defun pk--olivetti-sync-mode-line ()
+  "Hide the mode line while `olivetti-mode' is on, restore it when off."
+  (hide-mode-line-mode (if olivetti-mode 1 -1)))
 
 (defun pk--org-present-start ()
   "Enlarge text and hide distractions for an `org-present' session."
@@ -918,10 +920,6 @@ $0`(yas-escape-text yas-selected-text)`")
   :mode "\\.phtml\\'"
   :config
   (add-to-list 'web-mode-engines-alist '("php" . "\\.phtml\\'")))
-
-;;;;; XML
-(use-package nxml-mode
-  :ensure nil)
 
 ;;;;; Markdown
 

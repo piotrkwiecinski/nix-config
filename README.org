@@ -2,7 +2,7 @@
 
 ** Overview
 Multi-host NixOS configuration built with [[https://github.com/hercules-ci/flake-parts][flake-parts]]:
-- nixpkgs: stable (=nixos-26.05=) as the base, =unstable= for selected packages, and a separately pinned unstable for CUDA
+- nixpkgs: stable (=nixos-26.11=) as the base, =unstable= for selected packages, and a separately pinned unstable for CUDA
 - [[https://github.com/nix-community/home-manager][home-manager]] for the user environment, run as a NixOS module
 - [[https://github.com/Mic92/sops-nix][sops-nix]] for secrets
 - [[https://github.com/nix-community/disko][disko]] for declarative disk layouts
@@ -36,7 +36,7 @@ Private configuration and all encrypted secrets live in a separate flake, =nix-c
 - [[https://thekelleys.org.uk/dnsmasq/doc.html][dnsmasq]] - Wildcard =*.test= / =*.loc= → 127.0.0.1 for Traefik, reached only through a systemd-resolved DNS delegate
 - [[https://github.com/StevenBlack/hosts][StevenBlack hosts]] - Ad/tracker blocklist in =/etc/hosts=
 - [[https://ollama.com/][Ollama]] - Local LLMs on the NVIDIA GPU
-- Remote builder for the Pis (aarch64 through binfmt/QEMU)
+- Remote builder for the Pis' x86_64 builds; builds aarch64 (SD images) through binfmt/QEMU
 - [[https://github.com/nix-community/disko][Disko]] - Declarative disk layout (btrfs, adoption mode, dual-boot with Windows)
 - YubiKey PAM authentication (challenge-response)
 - NVIDIA PRIME offload (Intel iGPU primary, NVIDIA dGPU on demand)
@@ -67,14 +67,14 @@ Private flake inputs are fetched from GitHub with the token in the =nix-access-t
 
 *** Remote Deployment
 
-homeserver and homerpilab rebuild themselves from a clone in =~/nix-config=, fetching from cache.nixos.org. A first deploy, or a Pi without the token yet, goes from the thinkpad instead. See "Deploying future updates" in [[file:docs/rpi-setup.org][docs/rpi-setup.org]].
+homeserver and homerpilab rebuild themselves from a clone in =~/nix-config=, fetching from cache.nixos.org: nightly through =nix-config-auto-rebuild= (=outputs.nixosModules.auto-rebuild=), or on demand with =nix develop -c pi-switch <host>= after a push. A first deploy, or a Pi without the token yet, goes from the thinkpad instead. See "Deploying future updates" in [[file:docs/rpi-setup.org][docs/rpi-setup.org]].
 
 ** Adding a New Host
 
 1. Create =hosts/{hostname}/default.nix= with the host-specific system configuration. =mkHost= already adds =modules/nixos/base.nix= (nixpkgs, home-manager, the piotr user, nix settings, locale, SSH, resolved, Tailscale) and the private sops modules. Import on top of that:
    - =./hardware-configuration.nix=
    - Profiles: =outputs.nixosModules.server= (always-on), =outputs.nixosModules.desktop= (GNOME workstation), =outputs.nixosModules.rpi4= (Raspberry Pi 4, includes =server=)
-   - Features: =outputs.nixosModules.samba=, =outputs.nixosModules.wifi-watchdog=, =outputs.nixosModules.home-cache= (Harmonia substituter on homerpilab)
+   - Features: =outputs.nixosModules.samba=, =outputs.nixosModules.wifi-watchdog=, =outputs.nixosModules.home-cache= (Harmonia substituter on homerpilab), =outputs.nixosModules.auto-rebuild= (nightly self-rebuild), =outputs.nixosModules.{hyprland,cosmic}= (extra desktop sessions)
    - Any relevant =inputs.private-nix-config.nixosModules.*= for secrets
    - Optionally: =inputs.hardware.nixosModules.{profile}=, =inputs.disko.nixosModules.disko=
 
@@ -99,7 +99,7 @@ For Raspberry Pi hosts, see [[file:docs/rpi-setup.org][docs/rpi-setup.org]] for 
 
 ** Remote Builds
 
-RPi hosts (aarch64) delegate builds to thinkpad-x1-g3 (x86_64), which runs aarch64 through QEMU binfmt.
+RPi hosts (aarch64) build natively and delegate only x86_64-linux builds to thinkpad-x1-g3; aarch64 under QEMU binfmt is slower than the Pi itself.
 
 - A =builder= user on the thinkpad accepts the Pis' builder key. The key is restricted to =nix-daemon --stdio=, so it gives no shell.
 - The key is managed with sops-nix and deployed to =/etc/nix/builder_key=
@@ -160,13 +160,13 @@ checks/                    # VM tests, run by `nix flake check` (x86_64)
 home/piotr/                # Home-manager configurations
   global/                  # Shared across all hosts (git, nix settings, CLI basics)
   profiles/                # Bundles of features (workstation)
-  features/                # Optional modules (emacs, direnv, firefox, mpv)
+  features/                # Optional modules (emacs, direnv, firefox, mpv, hyprland, cosmic)
   {hostname}.nix           # Host-specific user config
 
 modules/nixos/             # Shared NixOS modules, exported as nixosModules.*
   base.nix                 # Added to every host by mkHost
   profiles/                # server, desktop, rpi4
-  features/                # user-piotr, samba, wifi-watchdog, home-cache
+  features/                # user-piotr, samba, wifi-watchdog, home-cache, auto-rebuild, hyprland, cosmic
 
 parts/                     # Flake-parts modules (nixos, modules, checks, iso, overlays, dev-shell, formatter, packages, templates)
 

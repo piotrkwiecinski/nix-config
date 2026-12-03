@@ -4,7 +4,7 @@
 
 Paperless-ngx on the homeserver (RPi 4) currently consumes documents from Gmail via OAuth. The goal is to add Proton Mail as an additional mail source. Proton Mail requires a local bridge for IMAP access since it doesn't expose standard IMAP.
 
-The official =protonmail-bridge= (v3.21.2) is available in nixpkgs for aarch64-linux. It depends on =libsecret= and needs a secret-service provider for credential storage. The existing NixOS module (=services.protonmail-bridge=) targets =graphical-session.target= and creates a user service — not suitable for a headless server. A custom system service is needed.
+The official =protonmail-bridge= is available in nixpkgs for aarch64-linux. It depends on =libsecret= and needs a secret-service provider for credential storage. The existing NixOS module (=services.protonmail-bridge=) targets =graphical-session.target= and creates a user service — not suitable for a headless server. A custom system service is needed.
 
 ** Implementation
 
@@ -115,7 +115,7 @@ No secrets in sops needed for the initial deployment — the bridge stores its o
 
 ** Verification
 
-1. Deploy: =ssh piotr@homeserver "cd ~/nix-config && git pull && sudo nixos-rebuild switch --flake .#homeserver"=
+1. Deploy: push, then =nix develop -c pi-switch homeserver=
 2. Bootstrap bridge credentials (step 3 above)
 3. Check service: =systemctl status protonmail-bridge=
 4. Verify IMAP: =curl -v telnet://127.0.0.1:1143= should show IMAP banner

@@ -15,9 +15,6 @@
     ../features/wifi-watchdog.nix
   ];
 
-  boot.loader.grub.enable = false;
-  boot.loader.generic-extlinux-compatible.enable = true;
-
   # nixos-hardware's firmware module replaces the sd-image firmware partition;
   # without U-Boot the Pi firmware has no kernel= to load (black screen)
   hardware.raspberry-pi.firmware.uboot.enable = true;

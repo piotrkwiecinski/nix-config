@@ -12,7 +12,7 @@ on the thinkpad.
 
 * Install Apps from F-Droid
 
-- *GNU Emacs 30* — native Android GUI app (search "GNU Emacs" on F-Droid)
+- *GNU Emacs* — native Android GUI app (search "GNU Emacs" on F-Droid)
 - *Termux* — terminal emulator, provides SSH/git (install from F-Droid, not Google Play)
 - *Unexpected Keyboard* — keyboard with Ctrl/Meta/Esc keys, essential for Emacs
 
@@ -35,7 +35,7 @@ ssh-copy-id piotr@<thinkpad-tailscale-ip>
 #+end_src
 
 Alternatively, add the key the nix way in
-=hosts/thinkpad-x1-g3/default.nix=:
+=modules/nixos/features/user-piotr.nix=:
 
 #+begin_src nix
 users.users.piotr.openssh.authorizedKeys.keys = [
@@ -111,7 +111,6 @@ Emacs's home). This avoids the cross-app filesystem issue.
 TRAMP over mobile networks can be slow. For faster org access:
 
 - *Syncthing* — sync =~/projects/personal/org/= to the phone for local access (available on F-Droid)
-- *Nextcloud* — already running on homeserver, sync org files there
 - *Git* — clone org repo in Termux, use magit or CLI git to sync
 
 * Verification Checklist

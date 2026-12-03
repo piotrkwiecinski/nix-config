@@ -23,7 +23,7 @@ Create the following files (using =homeserver= or =homerpilab= as reference):
 | =hosts/<hostname>/hardware-configuration.nix= | RPi 4B aarch64 hardware config (USB SSD boot) |
 | =home/piotr/<hostname>.nix=            | Home-manager config                          |
 
-Have =default.nix= import =outputs.nixosModules.rpi4= (the shared Pi 4 base: U-Boot, mainline kernel, remote builds, server profile; SSH and Tailscale come from the base module every host gets) and keep only host-specific services in it.
+Have =default.nix= import =outputs.nixosModules.rpi4= (the shared Pi 4 base: U-Boot, mainline kernel, x86_64 remote builds, server profile; SSH and Tailscale come from the base module every host gets) and keep only host-specific services in it. Add =outputs.nixosModules.auto-rebuild= with =services.nix-config-auto-rebuild= for the nightly self-rebuild, as homeserver and homerpilab do.
 
 Register the host in flake-parts:
 
@@ -149,7 +149,7 @@ ssh piotr@<hostname>.local
 ls -la /run/secrets/              # Secrets decrypted
 systemctl status tailscaled       # Tailscale running
 systemctl status sshd             # SSH running
-nix build nixpkgs#hello --rebuild # Remote build delegates to thinkpad
+sudo nix store info --store "ssh-ng://builder@thinkpad-x1-g3.local?ssh-key=/etc/nix/builder_key"  # Remote builder reachable (Trusted: 1)
 #+end_src
 
 * Optional: Static IP
@@ -171,13 +171,13 @@ Alternatively, create a DHCP reservation in your router for the Pi's MAC address
 
 Both Pis rebuild themselves the same way. Root fetches the private flake inputs with the GitHub token from the =nix-access-tokens= sops secret (=/run/secrets/nix-access-tokens=, included into nix.conf by =base.nix=).
 
-On the Pi. Needs a clone in =~/nix-config= (=git clone https://github.com/piotrkwiecinski/nix-config ~/nix-config=). Push first, then run from the dev shell:
+The Pi needs a clone in =~/nix-config= (=git clone https://github.com/piotrkwiecinski/nix-config ~/nix-config=). Push first, then run from the dev shell on the thinkpad:
 
 #+begin_src bash
 nix develop -c pi-switch <hostname>
 #+end_src
 
-It pulls the clone and runs the switch as a transient unit (=nixos-rebuild-manual=), so that a Wi-Fi drop during activation cannot kill it, and streams its log until it finishes. If the SSH session drops, the switch carries on: =ssh piotr@<hostname> journalctl -fu nixos-rebuild-manual=.
+It SSHes to the Pi, pulls the clone and runs the switch there as a transient unit (=nixos-rebuild-manual=), so that a Wi-Fi drop during activation cannot kill it, and streams its log until it finishes. If the SSH session drops, the switch carries on: =ssh piotr@<hostname> journalctl -fu nixos-rebuild-manual=. It refuses to start while the nightly =nix-config-auto-rebuild= is running.
 
 From the thinkpad, for the first deploy of a new Pi or one whose sops file has no token yet. Evaluates there, builds and activates on the Pi:
 
@@ -194,7 +194,7 @@ nix develop -c pi-deploy <hostname>
 4. Verify builder is in =nix.settings.trusted-users= on thinkpad
 
 ** Secrets not decrypting
-1. Check sops-nix service: =systemctl status sops-nix=
+1. Check the =sops-install-secrets= lines in the switch output (secrets are installed during activation)
 2. Verify SSH host key exists: =ls -la /etc/ssh/ssh_host_ed25519_key=
 3. Confirm age key in =.sops.yaml= matches: =cat /etc/ssh/ssh_host_ed25519_key.pub | nix-shell -p ssh-to-age --run ssh-to-age=
 

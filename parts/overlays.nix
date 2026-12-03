@@ -28,7 +28,6 @@ in
         config.cudaSupport = true;
       };
       claude-code = inputs.claude-code-overlay.packages.${final.stdenv.hostPlatform.system}.claude-code;
-      # magento-cache-clean is not in nixos-26.05; take it from unstable.
       magento-pkgs = { inherit (pkgs-unstable) magento-cache-clean; };
       additions = import ../pkgs {
         pkgs = final.pkgs;

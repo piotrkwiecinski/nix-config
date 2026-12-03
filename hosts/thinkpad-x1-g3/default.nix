@@ -58,8 +58,6 @@
 
   # NVIDIA modules load during normal boot (not initrd) -- Intel iGPU
   # drives the display in PRIME offload mode, so early KMS is unnecessary.
-  # Note: Do not use mkForce here as disko needs to add btrfs module for root mount.
-  boot.initrd.kernelModules = [ ];
   boot.kernelModules = [
     "iwlwifi"
     "nvidia"
@@ -144,7 +142,6 @@
       cores = 4;
       max-substitution-jobs = 32;
       http-connections = 50;
-      connect-timeout = 5;
       stalled-download-timeout = 15;
       download-attempts = 3;
       narinfo-cache-negative-ttl = 300;
@@ -221,11 +218,6 @@
       gnome-weather
       totem
       ;
-  };
-
-  services.displayManager.autoLogin = {
-    enable = false;
-    user = "piotr";
   };
 
   services.gnome.localsearch.enable = false;
@@ -466,12 +458,6 @@
 
   programs.firefox.enable = true;
 
-  programs.gnupg = {
-    package = pkgs.gnupg.override {
-      pcsclite = pkgs.pcsclite;
-    };
-  };
-
   programs.gnupg.agent = {
     enable = true;
     enableSSHSupport = true;
@@ -525,5 +511,4 @@
 
   # Release of the first install; do not bump (see the option docs).
   system.stateVersion = "26.05";
-
 }

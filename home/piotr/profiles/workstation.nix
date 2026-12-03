@@ -8,8 +8,6 @@
     ../features/desktop/common/firefox.nix
   ];
 
-  xdg.mime.enable = true;
-
   fonts.fontconfig.enable = true;
   home.packages = with pkgs; [
     fira-code

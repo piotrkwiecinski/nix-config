@@ -208,7 +208,6 @@ in
         '';
       };
     };
-
   };
 
   # Bluetooth (required for Bluetti BLE integration)
