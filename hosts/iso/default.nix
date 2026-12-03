@@ -21,7 +21,7 @@
     # -- Nix tooling --
     nil
     nix-output-monitor
-    nixfmt-rfc-style
+    nixfmt
 
     # -- Disk & filesystem --
     disko
