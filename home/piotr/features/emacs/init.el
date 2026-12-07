@@ -43,6 +43,36 @@
   (setenv "EDITOR" "emacsclient")
   (setenv "VISUAL" "emacsclient"))
 
+;; The daemon outlives the graphical session: after a switch between Hyprland
+;; and GNOME it still names the old compositor, and a browser started from it
+;; finds no display.  UWSM and GNOME both export the session's display to the
+;; systemd user manager, so take it from there before each `browse-url'.
+(defconst pk--session-env-vars
+  '("WAYLAND_DISPLAY" "DISPLAY" "XAUTHORITY" "XDG_CURRENT_DESKTOP"
+    "XDG_SESSION_DESKTOP" "XDG_SESSION_TYPE" "DESKTOP_SESSION"
+    "HYPRLAND_INSTANCE_SIGNATURE")
+  "Variables that name the current graphical session.")
+
+(defun pk--refresh-session-env (&rest _)
+  "Set `pk--session-env-vars' as the systemd user manager has them.
+A variable it lacks is unset.  Updates the global environment, and the
+buffer's own when it has one (envrc)."
+  (when-let* ((env (ignore-errors
+                     (process-lines "systemctl" "--user" "show-environment"))))
+    (let ((value (lambda (var)
+                   (let ((prefix (concat var "=")))
+                     (seq-some (lambda (l)
+                                 (and (string-prefix-p prefix l)
+                                      (substring l (length prefix))))
+                               env)))))
+      (dolist (var pk--session-env-vars)
+        (let ((val (funcall value var)))
+          (with-temp-buffer (setenv var val))
+          (when (local-variable-p 'process-environment)
+            (setenv var val)))))))
+
+(advice-add 'browse-url :before #'pk--refresh-session-env)
+
 (use-package recentf
   :ensure nil
   :custom
