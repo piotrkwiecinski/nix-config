@@ -6,6 +6,14 @@
   lib,
   ...
 }:
+let
+  homeserverDns = rec {
+    dir = "/run/dnsmasq-homeserver";
+    file = "${dir}/homeserver.conf";
+    lanIp = "192.168.68.105";
+    tailscaleIp = "100.114.136.26";
+  };
+in
 {
   imports = [
     inputs.disko.nixosModules.disko
@@ -244,7 +252,8 @@
 
   # Wildcard dev domains (*.test → traefik) and *.homeserver.local and
   # *.homerpilab.local vhosts, which mdns4_minimal skips; only reached through
-  # the delegate above.
+  # the delegate above. homerpilab stays LAN-only; homeserver's address is
+  # picked per network, see homeserverDns below.
   services.dnsmasq = {
     enable = true;
     alwaysKeepRunning = true;
@@ -257,11 +266,71 @@
       address = [
         "/test/127.0.0.1"
         "/loc/127.0.0.1"
-        "/homeserver.local/192.168.68.105"
         "/homerpilab.local/192.168.68.109"
       ];
+      conf-dir = homeserverDns.dir;
     };
   };
+
+  # *.homeserver.local resolves to the LAN address at home and to the Tailscale
+  # address elsewhere, so the same names (Forgejo web and SSH, hass,
+  # paperless, ...) work everywhere. On every NetworkManager event the
+  # dispatcher script probes https://forgejo.homeserver.local/ on the LAN
+  # address with certificate checking: only the real homeserver holds a
+  # certificate from the local CA, so another 192.168.68.x network does not
+  # pass. The tmpfiles default (Tailscale) covers boot before the first event.
+  # The Tailscale address changes if homeserver is removed from the tailnet
+  # and re-registered.
+  systemd.tmpfiles.settings.homeserver-dns = {
+    ${homeserverDns.dir}.d.mode = "0755";
+    ${homeserverDns.file}.f = {
+      mode = "0644";
+      argument = "address=/homeserver.local/${homeserverDns.tailscaleIp}";
+    };
+  };
+
+  networking.networkmanager.dispatcherScripts = [
+    {
+      type = "basic";
+      source = pkgs.writeShellScript "homeserver-dns" ''
+        set -u
+        PATH=${
+          lib.makeBinPath [
+            pkgs.coreutils
+            pkgs.curl
+            pkgs.systemd
+            pkgs.util-linux
+          ]
+        }
+        case "''${2:-}" in
+          up | down | dhcp4-change | connectivity-change) ;;
+          *) exit 0 ;;
+        esac
+
+        exec 9>/run/homeserver-dns.lock
+        flock 9
+
+        ip=${homeserverDns.tailscaleIp}
+        for _ in 1 2 3; do
+          if curl -s -o /dev/null --max-time 1 \
+            --resolve forgejo.homeserver.local:443:${homeserverDns.lanIp} \
+            https://forgejo.homeserver.local/; then
+            ip=${homeserverDns.lanIp}
+            break
+          fi
+          sleep 1
+        done
+
+        line="address=/homeserver.local/$ip"
+        [ "$(cat ${homeserverDns.file} 2>/dev/null)" = "$line" ] && exit 0
+        echo "$line" > ${homeserverDns.file}.tmp
+        mv ${homeserverDns.file}.tmp ${homeserverDns.file}
+        systemctl try-restart dnsmasq.service
+        resolvectl flush-caches
+        echo "homeserver.local -> $ip"
+      '';
+    }
+  ];
 
   # Ad/tracker blocking via /etc/hosts, which resolved answers from
   networking.stevenblack.enable = true;
