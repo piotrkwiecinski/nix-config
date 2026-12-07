@@ -330,6 +330,14 @@
     };
   };
 
+  # Temporary: debug why sof-hda-dsp sometimes comes up at login with only
+  # off/pro-audio (no UCM HiFi profiles), leaving no internal mic. Remove once
+  # captured.
+  systemd.user.services.wireplumber = {
+    environment.WIREPLUMBER_DEBUG = "3,spa.alsa*:4,*device*:4,s-monitors*:4";
+    serviceConfig.LogRateLimitIntervalSec = 0;
+  };
+
   programs.appimage = {
     enable = true;
     binfmt = true;
