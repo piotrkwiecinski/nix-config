@@ -5,7 +5,8 @@
 # (mako would fight gnome-shell for the notification bus name, hypridle would
 # lock the screen a second time, hyprpaper would crash-loop without
 # layer-shell): bar, wallpaper, notifications and polkit agent start from
-# exec-once through `uwsm app`, hypridle from UWSM's Hyprland-only target.
+# the hyprland.start hook through `uwsm app`, hypridle from UWSM's
+# Hyprland-only target.
 #
 # Look and keys follow the GNOME session: Adwaita dark with the slate accent,
 # a black top bar with the clock in the middle, the same wallpaper, no
@@ -19,6 +20,32 @@
 let
   app = cmd: "uwsm app -- ${cmd}";
   lock = "pidof hyprlock || hyprlock";
+  terminal = "ghostty";
+  launcher = "fuzzel --launch-prefix='uwsm app -- '";
+
+  # Hyprland's Lua config: hl.bind(keys, dispatcher[, options]), where the
+  # dispatcher is a Lua expression such as hl.dsp.window.close().
+  toLua = lib.generators.toLua { };
+  lua = lib.generators.mkLuaInline;
+  bind = keys: dispatcher: opts: {
+    _args = [
+      keys
+      (lua dispatcher)
+    ]
+    ++ lib.optional (opts != { }) opts;
+  };
+  exec = cmd: "hl.dsp.exec_cmd(${toLua cmd})";
+  focusWorkspace = ws: "hl.dsp.focus({ workspace = ${toLua ws} })";
+  moveToWorkspace = ws: "hl.dsp.window.move({ workspace = ${toLua ws} })";
+  # cyclenext + bringactivetotop on one key, so floating windows come forward.
+  cycle = next: ''
+    function()
+      hl.dispatch(hl.dsp.window.cycle_next({ next = ${lib.boolToString next} }))
+      hl.dispatch(hl.dsp.window.bring_to_top())
+    end'';
+  # Old-style `hyprctl dispatch <name> <args>` is gone; it now takes Lua.
+  dispatch = expr: "hyprctl dispatch ${lib.escapeShellArg expr}";
+  dpmsOn = ''hl.dsp.dpms({ action = "on" })'';
 
   # The GNOME wallpaper (org.gnome.desktop.background picture-uri). Kept out of
   # the repo; both sessions read the same file.
@@ -39,157 +66,216 @@ in
     enable = true;
     package = null;
     portalPackage = null;
-    # stateVersion 26.05 defaults to Lua, but `settings` below is written in
-    # hyprlang style ($mod, "mod, key, dispatcher" binds); rendered as Lua it
-    # does not parse and Hyprland starts with none of it.
-    configType = "hyprlang";
+    # Hyprland 0.57 reads only hyprland.lua and parses any config as Lua;
+    # hyprlang (hyprland.conf) is gone.
+    configType = "lua";
     # UWSM owns the session and environment import.
     systemd.enable = false;
 
+    # Each attribute renders as hl.<name>(...); see the home-manager option docs.
     settings = {
-      "$mod" = "SUPER";
-      "$terminal" = "ghostty";
-      "$launcher" = "fuzzel --launch-prefix='uwsm app -- '";
+      monitor = {
+        output = "";
+        mode = "preferred";
+        position = "auto";
+        scale = "auto";
+      };
 
-      monitor = [ ",preferred,auto,auto" ];
+      config = {
+        input = {
+          # GNOME input sources: gb+colemak first, plain gb second (Super+Space).
+          kb_layout = "gb,gb";
+          kb_variant = "colemak,";
+          kb_options = "terminate:ctrl_alt_bksp,lv3:ralt_switch";
+          # GNOME focus-mode 'click': hovering scrolls, clicking focuses.
+          follow_mouse = 2;
+          touchpad = {
+            natural_scroll = true;
+            tap_to_click = true;
+            tap_and_drag = true;
+            disable_while_typing = true;
+            # click-method 'fingers'
+            clickfinger_behavior = true;
+          };
+        };
 
-      input = {
-        # GNOME input sources: gb+colemak first, plain gb second (Super+Space).
-        kb_layout = "gb,gb";
-        kb_variant = "colemak,";
-        kb_options = "terminate:ctrl_alt_bksp,lv3:ralt_switch";
-        # GNOME focus-mode 'click': hovering scrolls, clicking focuses.
-        follow_mouse = 2;
-        touchpad = {
-          natural_scroll = true;
-          tap-to-click = true;
-          tap-and-drag = true;
-          disable_while_typing = true;
-          # click-method 'fingers'
-          clickfinger_behavior = true;
+        # one-window-wonderland ran with gap-size=0 and undecorated windows, so
+        # tiles meet edge to edge with only a thin accent line on the focused one.
+        general = {
+          gaps_in = 0;
+          gaps_out = 0;
+          border_size = 1;
+          col = {
+            active_border = "rgb(${colors.accent})";
+            inactive_border = "rgba(00000000)";
+          };
+          layout = "dwindle";
+        };
+
+        decoration = {
+          rounding = 0;
+          shadow.enabled = false;
+          blur.enabled = false;
+        };
+
+        # org.gnome.desktop.interface enable-animations=false
+        animations.enabled = false;
+
+        misc = {
+          disable_hyprland_logo = true;
+          disable_splash_rendering = true;
+          background_color = "rgb(000000)";
+          focus_on_activate = true;
         };
       };
 
       # GNOME's three-finger swipe between workspaces.
-      gesture = [ "3, horizontal, workspace" ];
-
-      # one-window-wonderland ran with gap-size=0 and undecorated windows, so
-      # tiles meet edge to edge with only a thin accent line on the focused one.
-      general = {
-        gaps_in = 0;
-        gaps_out = 0;
-        border_size = 1;
-        "col.active_border" = "rgb(${colors.accent})";
-        "col.inactive_border" = "rgba(00000000)";
-        layout = "dwindle";
+      gesture = {
+        fingers = 3;
+        direction = "horizontal";
+        action = "workspace";
       };
 
-      decoration = {
-        rounding = 0;
-        shadow.enabled = false;
-        blur.enabled = false;
+      on = {
+        _args = [
+          "hyprland.start"
+          (lua ''
+            function()
+            ${
+              lib.concatMapStrings (cmd: "  hl.exec_cmd(${toLua (app cmd)})\n") [
+                "hyprpaper"
+                "waybar"
+                "mako"
+                # Wi-Fi and VPN menu in the waybar tray; --indicator for SNI (no XEmbed).
+                "nm-applet --indicator"
+                "${pkgs.hyprpolkitagent}/libexec/hyprpolkitagent"
+              ]
+            }end'')
+        ];
       };
-
-      # org.gnome.desktop.interface enable-animations=false
-      animations.enabled = false;
-
-      misc = {
-        disable_hyprland_logo = true;
-        disable_splash_rendering = true;
-        background_color = "rgb(000000)";
-        focus_on_activate = true;
-      };
-
-      exec-once = [
-        (app "hyprpaper")
-        (app "waybar")
-        (app "mako")
-        # Wi-Fi and VPN menu in the waybar tray; --indicator for SNI (no XEmbed).
-        (app "nm-applet --indicator")
-        (app "${pkgs.hyprpolkitagent}/libexec/hyprpolkitagent")
-      ];
-
-      # Tapping Super alone opens the launcher, like GNOME's overlay key.
-      bindr = [ "$mod, SUPER_L, exec, $launcher" ];
 
       bind = [
+        # Tapping Super alone opens the launcher, like GNOME's overlay key.
+        (bind "SUPER + SUPER_L" (exec launcher) { release = true; })
+
         # GNOME custom keybinding and defaults
-        "$mod, Return, exec, ${app "emacsclient -r -a ''"}"
-        "CTRL ALT, T, exec, ${app "$terminal"}"
-        "$mod, A, exec, $launcher"
-        "$mod, Space, exec, hyprctl switchxkblayout all next"
-        "$mod, C, exec, loginctl lock-session"
-        "$mod, Q, killactive"
-        "ALT, F4, killactive"
-        "$mod SHIFT, E, exec, uwsm stop"
+        (bind "SUPER + Return" (exec (app "emacsclient -r -a ''")) { })
+        (bind "CTRL + ALT + T" (exec (app terminal)) { })
+        (bind "SUPER + A" (exec launcher) { })
+        (bind "SUPER + Space" (exec "hyprctl switchxkblayout all next") { })
+        (bind "SUPER + C" (exec "loginctl lock-session") { })
+        (bind "SUPER + Q" "hl.dsp.window.close()" { })
+        (bind "ALT + F4" "hl.dsp.window.close()" { })
+        (bind "SUPER + SHIFT + E" (exec "uwsm stop") { })
 
         # Window switching
-        "ALT, Tab, cyclenext"
-        "ALT, Tab, bringactivetotop"
-        "ALT SHIFT, Tab, cyclenext, prev"
-        "ALT SHIFT, Tab, bringactivetotop"
-        "$mod, Tab, cyclenext"
-        "$mod, Tab, bringactivetotop"
+        (bind "ALT + Tab" (cycle true) { })
+        (bind "ALT + SHIFT + Tab" (cycle false) { })
+        (bind "SUPER + Tab" (cycle true) { })
 
         # Super+Up maximises (tiling-assistant tile-maximize); F goes fullscreen.
-        "$mod, Up, fullscreen, 1"
-        "$mod, F, fullscreen"
-        "$mod, V, togglefloating"
-        "$mod, P, pseudo"
-        "$mod, J, layoutmsg, togglesplit"
-
-        # Super+Left/Right moved windows into halves under tiling-assistant;
-        # moving the tile is the nearest match. Focus moves with Super+Alt.
-        "$mod, Left, movewindow, l"
-        "$mod, Right, movewindow, r"
-        "$mod, Down, movewindow, d"
-        "$mod ALT, left, movefocus, l"
-        "$mod ALT, right, movefocus, r"
-        "$mod ALT, up, movefocus, u"
-        "$mod ALT, down, movefocus, d"
+        (bind "SUPER + Up" ''hl.dsp.window.fullscreen({ mode = "maximized" })'' { })
+        (bind "SUPER + F" "hl.dsp.window.fullscreen()" { })
+        (bind "SUPER + V" ''hl.dsp.window.float({ action = "toggle" })'' { })
+        (bind "SUPER + P" "hl.dsp.window.pseudo()" { })
+        (bind "SUPER + J" ''hl.dsp.layout("togglesplit")'' { })
 
         # GNOME workspace navigation
-        "$mod, Page_Up, workspace, e-1"
-        "$mod, Page_Down, workspace, e+1"
-        "$mod SHIFT, Page_Up, movetoworkspace, e-1"
-        "$mod SHIFT, Page_Down, movetoworkspace, e+1"
-        "$mod, mouse_down, workspace, e+1"
-        "$mod, mouse_up, workspace, e-1"
+        (bind "SUPER + Page_Up" (focusWorkspace "e-1") { })
+        (bind "SUPER + Page_Down" (focusWorkspace "e+1") { })
+        (bind "SUPER + SHIFT + Page_Up" (moveToWorkspace "e-1") { })
+        (bind "SUPER + SHIFT + Page_Down" (moveToWorkspace "e+1") { })
+        (bind "SUPER + mouse_down" (focusWorkspace "e+1") { })
+        (bind "SUPER + mouse_up" (focusWorkspace "e-1") { })
 
         # Screenshots: region to clipboard, full screen to clipboard
-        ", Print, exec, grim -g \"$(slurp)\" - | wl-copy"
-        "SHIFT, Print, exec, grim - | wl-copy"
+        (bind "Print" (exec ''grim -g "$(slurp)" - | wl-copy'') { })
+        (bind "SHIFT + Print" (exec "grim - | wl-copy") { })
+
+        # Move and resize with Super + left/right drag.
+        (bind "SUPER + mouse:272" "hl.dsp.window.drag()" { mouse = true; })
+        (bind "SUPER + mouse:273" "hl.dsp.window.resize()" { mouse = true; })
       ]
+      # Super+Left/Right moved windows into halves under tiling-assistant;
+      # moving the tile is the nearest match. Focus moves with Super+Alt.
+      ++
+        map (dir: bind "SUPER + ${dir}" ''hl.dsp.window.move({ direction = "${lib.toLower dir}" })'' { })
+          [
+            "Left"
+            "Right"
+            "Down"
+          ]
+      ++
+        map (dir: bind "SUPER + ALT + ${dir}" ''hl.dsp.focus({ direction = "${lib.toLower dir}" })'' { })
+          [
+            "Left"
+            "Right"
+            "Up"
+            "Down"
+          ]
       ++ lib.concatMap (
         n:
         let
           key = toString (lib.mod n 10);
         in
         [
-          "$mod, ${key}, workspace, ${toString n}"
-          "$mod SHIFT, ${key}, movetoworkspace, ${toString n}"
+          (bind "SUPER + ${key}" (focusWorkspace n) { })
+          (bind "SUPER + SHIFT + ${key}" (moveToWorkspace n) { })
         ]
-      ) (lib.range 1 10);
-
-      bindm = [
-        "$mod, mouse:272, movewindow"
-        "$mod, mouse:273, resizewindow"
-      ];
-
-      bindel = [
-        ", XF86AudioRaiseVolume, exec, wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"
-        ", XF86AudioLowerVolume, exec, wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"
-        ", XF86MonBrightnessUp, exec, brightnessctl set 5%+"
-        ", XF86MonBrightnessDown, exec, brightnessctl set 5%-"
-      ];
-
-      bindl = [
-        ", XF86AudioMute, exec, wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
-        ", XF86AudioMicMute, exec, wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"
-        ", XF86AudioPlay, exec, playerctl play-pause"
-        ", XF86AudioPause, exec, playerctl pause"
-        ", XF86AudioNext, exec, playerctl next"
-        ", XF86AudioPrev, exec, playerctl previous"
+      ) (lib.range 1 10)
+      # Media keys work on the lock screen; volume and brightness repeat.
+      ++
+        map
+          (
+            b:
+            bind b.key (exec b.cmd) {
+              locked = true;
+              repeating = true;
+            }
+          )
+          [
+            {
+              key = "XF86AudioRaiseVolume";
+              cmd = "wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+";
+            }
+            {
+              key = "XF86AudioLowerVolume";
+              cmd = "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-";
+            }
+            {
+              key = "XF86MonBrightnessUp";
+              cmd = "brightnessctl set 5%+";
+            }
+            {
+              key = "XF86MonBrightnessDown";
+              cmd = "brightnessctl set 5%-";
+            }
+          ]
+      ++ map (b: bind b.key (exec b.cmd) { locked = true; }) [
+        {
+          key = "XF86AudioMute";
+          cmd = "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle";
+        }
+        {
+          key = "XF86AudioMicMute";
+          cmd = "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle";
+        }
+        {
+          key = "XF86AudioPlay";
+          cmd = "playerctl play-pause";
+        }
+        {
+          key = "XF86AudioPause";
+          cmd = "playerctl pause";
+        }
+        {
+          key = "XF86AudioNext";
+          cmd = "playerctl next";
+        }
+        {
+          key = "XF86AudioPrev";
+          cmd = "playerctl previous";
+        }
       ];
     };
   };
@@ -259,8 +345,8 @@ in
           default = "●";
           active = "●";
         };
-        on-scroll-up = "hyprctl dispatch workspace e-1";
-        on-scroll-down = "hyprctl dispatch workspace e+1";
+        on-scroll-up = dispatch (focusWorkspace "e-1");
+        on-scroll-down = dispatch (focusWorkspace "e+1");
       };
       "hyprland/language" = {
         format = "{variant}";
@@ -522,7 +608,7 @@ in
       general = {
         lock_cmd = lock;
         before_sleep_cmd = "loginctl lock-session";
-        after_sleep_cmd = "hyprctl dispatch dpms on";
+        after_sleep_cmd = dispatch dpmsOn;
       };
       listener = [
         {
@@ -531,8 +617,8 @@ in
         }
         {
           timeout = 600;
-          on-timeout = "hyprctl dispatch dpms off";
-          on-resume = "hyprctl dispatch dpms on";
+          on-timeout = dispatch "hl.dsp.dpms({ action = \"off\" })";
+          on-resume = dispatch dpmsOn;
         }
       ];
     };

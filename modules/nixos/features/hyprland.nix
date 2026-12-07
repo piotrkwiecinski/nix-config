@@ -11,8 +11,9 @@ let
   hyprland = config.programs.hyprland.package;
 
   # The Hyprland package ships two sessions; GDM should offer only the UWSM one.
-  # Plain "Hyprland" skips UWSM, so exec-once `uwsm app` helpers fail and
-  # ~/.config/uwsm/env-hyprland (iGPU pinning) is never read.
+  # Plain "Hyprland" skips UWSM, so the `uwsm app` helpers started at
+  # hyprland.start fail and ~/.config/uwsm/env-hyprland (iGPU pinning) is
+  # never read.
   uwsmSessionOnly =
     pkgs.runCommand "hyprland-uwsm-session"
       {
