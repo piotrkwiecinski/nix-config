@@ -40,7 +40,7 @@
     # No `id`: challenge-response matches ~/.yubico/challenge-<serial> files
   };
 
-  boot.kernelPackages = pkgs.linuxPackages_6_18;
+  boot.kernelPackages = pkgs.linuxPackages_7_3;
   boot.binfmt.emulatedSystems = [ "aarch64-linux" ];
   # Static qemu: no exec chain, so it works in the nix sandbox with fixBinary (the default)
   boot.binfmt.preferStaticEmulators = true;
