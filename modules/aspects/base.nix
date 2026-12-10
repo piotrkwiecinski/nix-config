@@ -1,7 +1,12 @@
 # Shared by every host (den.default includes it). Profiles and hosts only add
 # on top of this.
-{ self, ... }:
+{ inputs, self, ... }:
 {
+  flake-file.inputs.sops-nix = {
+    url = "github:Mic92/sops-nix";
+    inputs.nixpkgs.follows = "nixpkgs";
+  };
+
   den.aspects.base.nixos =
     {
       config,
@@ -14,6 +19,10 @@
       accessTokens = config.sops.secrets."nix-access-tokens" or null;
     in
     {
+      # Every host can declare the secrets it reads (`sops.secrets.<name> = { }`);
+      # nix-config-private supplies each host's sops file and the values.
+      imports = [ inputs.sops-nix.nixosModules.sops ];
+
       nixpkgs = {
         config.allowUnfree = true;
         overlays = [

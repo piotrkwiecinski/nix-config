@@ -1,10 +1,15 @@
 # Stands in for nix-config-private when it cannot be fetched (no token, CI):
 #   --override-input private-nix-config path:./private-stub
-# The flake then evaluates without the private den modules: dev shell,
-# packages, checks, formatter and the ISO work; the four hosts do not, since
-# their configs read secrets only the private repo declares.
+# Every output evaluates, hosts included: their secrets are declared in this
+# repo, and only the values come from the private one, so here they point at
+# an empty placeholder sops file. Nothing evaluated this way is deployable.
 {
   outputs = _: {
-    flakeModules.den = { };
+    flakeModules.den = {
+      den.aspects.base.nixos.sops = {
+        defaultSopsFile = "/dev/null";
+        validateSopsFiles = false;
+      };
+    };
   };
 }

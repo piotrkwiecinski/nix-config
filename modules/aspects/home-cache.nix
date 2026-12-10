@@ -28,6 +28,9 @@
 
       config = lib.mkMerge [
         (lib.mkIf isServer {
+          # value from nix-config-private
+          sops.secrets.harmonia-signing-key = { };
+
           # Static user so the sops secret can be owned by it before harmonia starts
           users.users.harmonia = {
             isSystemUser = true;

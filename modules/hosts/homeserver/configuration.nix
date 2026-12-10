@@ -67,6 +67,17 @@
         ./_backup.nix
       ];
 
+      # Secrets read below. Their values (and owner, mode) come from
+      # nix-config-private, which sets this host's sops file.
+      sops.secrets = {
+        homeserver-lan-cert = { };
+        homeserver-lan-key = { };
+        paperless-admin-pass = { };
+        paperless-gmail-oauth-secret = { };
+        restic-password = { };
+        restic-repository = { };
+      };
+
       # An hour after homerpilab's, so the two Pis never switch at once.
       services.nix-config-auto-rebuild = {
         enable = true;

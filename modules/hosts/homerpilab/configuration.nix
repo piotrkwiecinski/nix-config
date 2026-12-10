@@ -10,6 +10,13 @@
         ./_hardware-configuration.nix
       ];
 
+      # Secrets read below. Their values (and owner, mode) come from
+      # nix-config-private, which sets this host's sops file.
+      sops.secrets = {
+        restic-htpasswd = { };
+        restic-password = { };
+      };
+
       # Serves the binary cache the other hosts substitute from
       homeCache.server.enable = true;
 

@@ -175,7 +175,7 @@ modules/                   # Every .nix file is a flake-parts module (import-tre
   flake/                   # Flake outputs: dev-shell, formatter, overlays, packages, checks, iso,
                            # templates, private (nix-config-private's den modules)
 
-private-stub/              # Empty stand-in for nix-config-private (--override-input): all but the hosts evaluate
+private-stub/              # Stand-in for nix-config-private (--override-input): everything evaluates, nothing deploys
 
 checks/                    # VM tests, run by `nix flake check` (x86_64)
 
