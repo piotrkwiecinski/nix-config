@@ -177,7 +177,7 @@ in
       homeassistant = {
         name = "Home";
         unit_system = "metric";
-        time_zone = "Europe/Rome";
+        time_zone = config.time.timeZone;
       };
       # http (bind 127.0.0.1:8123, trust the local nginx proxy) was migrated
       # by HA into /var/lib/hass/.storage/http and is managed in the UI under
@@ -258,7 +258,7 @@ in
     wantedBy = [ "multi-user.target" ];
     restartIfChanged = false;
     path = [
-      pkgs.tailscale
+      config.services.tailscale.package
       pkgs.jq
     ];
     script = ''
