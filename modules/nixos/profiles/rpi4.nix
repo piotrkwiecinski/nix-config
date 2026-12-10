@@ -43,7 +43,7 @@
     buildMachines = [
       {
         hostName = "thinkpad-x1-g3.local";
-        sshUser = "builder";
+        sshUser = "nix-ssh";
         sshKey = config.sops.secrets."builder-key".path;
         # x86_64 only: aarch64 under binfmt emulation is slower than the Pi
         # building natively (rustc, twisted's test suite)

@@ -149,7 +149,7 @@ ssh piotr@<hostname>.local
 ls -la /run/secrets/              # Secrets decrypted
 systemctl status tailscaled       # Tailscale running
 systemctl status sshd             # SSH running
-sudo nix store info --store "ssh-ng://builder@thinkpad-x1-g3.local?ssh-key=/etc/nix/builder_key"  # Remote builder reachable (Trusted: 1)
+sudo nix store info --store "ssh-ng://nix-ssh@thinkpad-x1-g3.local?ssh-key=/etc/nix/builder_key"  # Remote builder reachable (Trusted: 1)
 #+end_src
 
 * Optional: Static IP
@@ -189,7 +189,7 @@ nix develop -c pi-deploy <hostname>
 
 ** Remote builds not working
 1. Verify thinkpad is reachable: =ping thinkpad-x1-g3.local=
-2. Test the builder (the key only runs =nix-daemon --stdio=, so plain SSH shows no shell): =sudo nix store info --store "ssh-ng://builder@thinkpad-x1-g3.local?ssh-key=/etc/nix/builder_key"= should print =Trusted: 1=
+2. Test the builder (the key only runs =nix-daemon --stdio=, so plain SSH shows no shell): =sudo nix store info --store "ssh-ng://nix-ssh@thinkpad-x1-g3.local?ssh-key=/etc/nix/builder_key"= should print =Trusted: 1=
 3. Check key permissions: =ls -la /etc/nix/builder_key= (should be 400, root)
 4. Verify builder is in =nix.settings.trusted-users= on thinkpad
 

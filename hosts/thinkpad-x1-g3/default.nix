@@ -550,17 +550,18 @@ in
     enableExtraSocket = true;
   };
 
-  # Builder user for remote nix builds from the Pis. The key may only speak
-  # the nix daemon protocol (ssh-ng), never open a shell.
-  users.users.builder = {
-    isNormalUser = true;
-    description = "Nix remote builder";
-    openssh.authorizedKeys.keys = [
-      ''restrict,command="${config.nix.package}/bin/nix-daemon --stdio" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMB6N/SY2fb+OqMYrB1P24ac44V1D/qMHTQ+4oZizPiw piotr@thinkpad-x1-g3''
+  # Remote builds from the Pis, as user nix-ssh. sshd forces the command to
+  # `nix-daemon --stdio` (ssh-ng) with no TTY or forwarding, so the key never
+  # gets a shell. Trusted, so the Pis can copy unsigned build inputs here.
+  nix.sshServe = {
+    enable = true;
+    protocol = "ssh-ng";
+    write = true;
+    trusted = true;
+    keys = [
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMB6N/SY2fb+OqMYrB1P24ac44V1D/qMHTQ+4oZizPiw piotr@thinkpad-x1-g3"
     ];
   };
-
-  nix.settings.trusted-users = [ "builder" ];
 
   security.sudo.extraRules = [
     {
