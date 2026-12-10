@@ -399,14 +399,6 @@ in
     };
   };
 
-  # Temporary: debug why sof-hda-dsp sometimes comes up at login with only
-  # off/pro-audio (no UCM HiFi profiles), leaving no internal mic. Remove once
-  # captured.
-  systemd.user.services.wireplumber = {
-    environment.WIREPLUMBER_DEBUG = "3,spa.alsa*:4,*device*:4,s-monitors*:4";
-    serviceConfig.LogRateLimitIntervalSec = 0;
-  };
-
   # The GDM greeter (dynamic users gdm-greeter, gdm-greeter-N, all in group
   # gdm) runs its own PipeWire/WirePlumber. At autologin it probes sof-hda-dsp
   # at the same moment as the user session, holds the speaker PCM, and the
