@@ -1,17 +1,11 @@
-{ inputs, ... }:
+{ inputs, lib, ... }:
 let
-  inherit (builtins) readDir attrNames filter;
-
   modificationsDir = ../overlays/modifications;
-  modificationFiles = filter (n: n != "default.nix" && builtins.match ".*\\.nix" n != null) (
-    attrNames (readDir modificationsDir)
-  );
-
-  modifications = map (f: import (modificationsDir + "/${f}") { inherit inputs; }) modificationFiles;
-
-  composeModifications =
-    mods: final: prev:
-    builtins.foldl' (acc: mod: acc // (mod final (prev // acc))) { } mods;
+  modifications = lib.pipe (builtins.readDir modificationsDir) [
+    builtins.attrNames
+    (builtins.filter (n: n != "default.nix" && lib.hasSuffix ".nix" n))
+    (map (f: import (modificationsDir + "/${f}")))
+  ];
 in
 {
   flake.overlays.default =
@@ -30,7 +24,7 @@ in
       claude-code = inputs.claude-code-overlay.packages.${final.stdenv.hostPlatform.system}.claude-code;
       magento-pkgs = { inherit (pkgs-unstable) magento-cache-clean; };
       additions = import ../pkgs {
-        pkgs = final.pkgs;
+        pkgs = final;
         inherit pkgs-unstable;
       };
       unstable = {
@@ -39,5 +33,5 @@ in
       };
       base = additions // magento-pkgs // unstable // { inherit claude-code; };
     in
-    base // (composeModifications modifications final (prev // base));
+    base // (lib.composeManyExtensions modifications final (prev // base));
 }

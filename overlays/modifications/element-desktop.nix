@@ -1,4 +1,3 @@
-{ inputs }:
 final: prev: {
   unstable = prev.unstable // {
     element-desktop = prev.unstable.element-desktop.overrideAttrs (oldAttrs: {
