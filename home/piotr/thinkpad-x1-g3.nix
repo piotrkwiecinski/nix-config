@@ -72,7 +72,6 @@ in
   };
 
   home.sessionVariables = {
-    MOZ_ENABLE_WAYLAND = "1";
     MOZ_DISABLE_RDD_SANDBOX = "1";
     # Stop magento-cloud from rewriting ~/.ssh/config (a home-manager symlink);
     # programs.ssh already includes ~/.magento-cloud/ssh/*.config.
