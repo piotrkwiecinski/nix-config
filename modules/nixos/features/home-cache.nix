@@ -17,8 +17,7 @@
 let
   # Host name and LAN address the other hosts reach the cache at
   server = "homerpilab";
-  # homerpilab's LAN IP, as in the thinkpad's dnsmasq entries
-  lanAddress = "192.168.68.109";
+  lanAddress = (import ../../../lib/lan.nix).${server};
   isServer = config.homeCache.server.enable;
 in
 {

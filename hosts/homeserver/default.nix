@@ -191,9 +191,8 @@ in
 
   # The LAN vhosts have no DNS records and mdns4_minimal skips multi-label
   # names, so resolve them locally for services on this host.
-  networking.hosts."192.168.68.105" = lib.filter (lib.hasSuffix ".homeserver.local") (
-    lib.attrNames config.services.nginx.virtualHosts
-  );
+  networking.hosts.${(import ../../lib/lan.nix).homeserver} =
+    lib.filter (lib.hasSuffix ".homeserver.local") (lib.attrNames config.services.nginx.virtualHosts);
 
   services.forgejo = {
     enable = true;

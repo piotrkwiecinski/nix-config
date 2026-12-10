@@ -7,10 +7,11 @@
   ...
 }:
 let
+  lan = import ../../lib/lan.nix;
   homeserverDns = rec {
     dir = "/run/dnsmasq-homeserver";
     file = "${dir}/homeserver.conf";
-    lanIp = "192.168.68.105";
+    lanIp = lan.homeserver;
     tailscaleIp = "100.114.136.26";
   };
 in
@@ -268,7 +269,7 @@ in
       address = [
         "/test/127.0.0.1"
         "/loc/127.0.0.1"
-        "/homerpilab.local/192.168.68.109"
+        "/homerpilab.local/${lan.homerpilab}"
       ];
       conf-dir = homeserverDns.dir;
     };

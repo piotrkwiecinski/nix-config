@@ -294,7 +294,7 @@ in
       };
 
       "homelab" = {
-        HostName = "192.168.68.100";
+        HostName = (import ../../lib/lan.nix).homelab;
         User = "piotr";
         IdentityFile = "~/.ssh/homelab";
       };
