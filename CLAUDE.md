@@ -9,7 +9,7 @@ Fallback for a Pi without its clone or token yet (evaluates here, builds and act
 nix develop -c pi-deploy homerpilab
 ```
 
-Private flake inputs are fetched from GitHub with the token in the `nix-access-tokens` sops secret, which `modules/nixos/base.nix` includes into nix.conf, so root can fetch them too. A host without it needs the token in `NIX_CONFIG` for its first build.
+Private flake inputs are fetched from GitHub with the token in the `nix-access-tokens` sops secret, which `modules/aspects/base.nix` includes into nix.conf, so root can fetch them too. A host without it needs the token in `NIX_CONFIG` for its first build.
 
 **Important**: New files must be staged with `git add` before running nix builds. Flakes only see files tracked by git.
 

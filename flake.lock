@@ -122,6 +122,21 @@
         "type": "github"
       }
     },
+    "flake-file": {
+      "locked": {
+        "lastModified": 1796241694,
+        "narHash": "sha256-AShOpvtpN9K0AfevWIlV6yjnL6Nb2tUsp4gjPVqs6t8=",
+        "owner": "denful",
+        "repo": "flake-file",
+        "rev": "14e9d8273253aaa23477b3b2ac039db6922f307a",
+        "type": "github"
+      },
+      "original": {
+        "owner": "denful",
+        "repo": "flake-file",
+        "type": "github"
+      }
+    },
     "flake-parts": {
       "inputs": {
         "nixpkgs-lib": [
@@ -447,6 +462,7 @@
         "den": "den",
         "disko": "disko",
         "emacs-overlay": "emacs-overlay",
+        "flake-file": "flake-file",
         "flake-parts": "flake-parts",
         "hardware": "hardware",
         "home-manager": "home-manager",

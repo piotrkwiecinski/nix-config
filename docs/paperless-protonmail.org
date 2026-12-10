@@ -12,7 +12,7 @@ The official =protonmail-bridge= is available in nixpkgs for aarch64-linux. It d
 
 The bridge uses =libsecret= but supports =pass= as a backend via the =PROTONMAIL_BRIDGE_KEYCHAIN=pass= environment variable.
 
-In =hosts/homeserver/default.nix=:
+In =modules/hosts/homeserver/configuration.nix=:
 - Create a dedicated =protonmail-bridge= system user
 - Install =pass= and =gnupg= in the service path
 - Generate a GPG key for the bridge user (one-time manual step)
@@ -20,7 +20,7 @@ In =hosts/homeserver/default.nix=:
 
 *** Step 2: Create custom systemd system service
 
-In =hosts/homeserver/default.nix=, add:
+In =modules/hosts/homeserver/configuration.nix=, add:
 
 #+begin_src nix
 # Proton Mail Bridge - local IMAP for Paperless
@@ -109,7 +109,7 @@ The existing =PAPERLESS_EMAIL_TASK_CRON = "*/10 * * * *"= applies to all account
 
 | File                            | Change                                                    |
 |---------------------------------+-----------------------------------------------------------|
-| =hosts/homeserver/default.nix= | Add protonmail-bridge user, group, and systemd service    |
+| =modules/hosts/homeserver/configuration.nix= | Add protonmail-bridge user, group, and systemd service    |
 
 No secrets in sops needed for the initial deployment — the bridge stores its own credentials in =pass= on the homeserver. The Paperless mail account password (bridge password) is entered through the Paperless web UI and stored in its database.
 

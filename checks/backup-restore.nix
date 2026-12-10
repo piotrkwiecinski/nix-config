@@ -16,7 +16,7 @@ pkgs.testers.runNixOSTest {
   nodes.machine =
     { pkgs, ... }:
     {
-      imports = [ ../hosts/homeserver/backup.nix ];
+      imports = [ ../modules/hosts/homeserver/_backup.nix ];
 
       virtualisation = {
         memorySize = 3072;

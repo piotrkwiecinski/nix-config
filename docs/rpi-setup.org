@@ -17,22 +17,20 @@ If it includes =0x4= (USB), you're set. Otherwise: =sudo raspi-config= → Advan
 
 Create the following files (using =homeserver= or =homerpilab= as reference):
 
-| File                                   | Purpose                                      |
-|----------------------------------------+----------------------------------------------|
-| =hosts/<hostname>/default.nix=         | System configuration                         |
-| =hosts/<hostname>/hardware-configuration.nix= | RPi 4B aarch64 hardware config (USB SSD boot) |
-| =home/piotr/<hostname>.nix=            | Home-manager config                          |
+| File                                                   | Purpose                                                  |
+|--------------------------------------------------------+----------------------------------------------------------|
+| =modules/hosts/<hostname>/default.nix=                 | den host declaration (=aarch64-linux=, =lanIp=, users) and includes |
+| =modules/hosts/<hostname>/configuration.nix=           | Host-specific services (=den.aspects.<hostname>.nixos=)  |
+| =modules/hosts/<hostname>/_hardware-configuration.nix= | RPi 4B aarch64 hardware config (USB SSD boot)            |
 
-Have =default.nix= import =outputs.nixosModules.rpi4= (the shared Pi 4 base: U-Boot, mainline kernel, x86_64 remote builds, server profile; SSH and Tailscale come from the base module every host gets) and keep only host-specific services in it. Add =outputs.nixosModules.auto-rebuild= with =services.nix-config-auto-rebuild= for the nightly self-rebuild, as homeserver and homerpilab do.
+Have the host aspect include =den.aspects.rpi4= (the shared Pi 4 base: U-Boot, mainline kernel, x86_64 remote builds, server profile; SSH and Tailscale come from the base aspect every host gets) and keep only host-specific services in =configuration.nix=. Include =den.aspects.auto-rebuild= and set =services.nix-config-auto-rebuild= for the nightly self-rebuild, as homeserver and homerpilab do. piotr's home needs nothing per host: a server gets the basics from =modules/users/piotr/=.
 
-Register the host in flake-parts:
-
-- =parts/nixos.nix=: add ~<hostname> = mkHost { hostname = "<hostname>"; system = "aarch64-linux"; };~
+The host appears as =nixosConfigurations.<hostname>= once it is declared; there is no other registration.
 
 Stage new files (flakes only see git-tracked files):
 
 #+begin_src bash
-git add hosts/<hostname>/ home/piotr/<hostname>.nix
+git add modules/hosts/<hostname>/
 #+end_src
 
 * Step 2: Set up sops secrets
@@ -40,7 +38,7 @@ git add hosts/<hostname>/ home/piotr/<hostname>.nix
 In =nix-config-private=:
 
 1. Create =modules/nixos/<hostname>-secrets.nix= defining the needed secrets (at minimum: =piotr-password-hash=, =tailscale-auth-key=, =builder-key=)
-2. Export the module in =flake.nix=: ~<hostname>-secrets = import ./modules/nixos/<hostname>-secrets.nix;~
+2. Export the module in =flake.nix= (~<hostname>-secrets = import ./modules/nixos/<hostname>-secrets.nix;~) and add it to the host aspect in =den/<hostname>.nix= (~den.aspects.<hostname>.nixos.imports = [ ... ];~)
 3. Add a creation rule to =.sops.yaml= with *admin key only* (host key is added after first boot):
    #+begin_src yaml
    keys:
@@ -75,7 +73,7 @@ In =nix-config-private=:
 6. In nix-config, update the flake input and push:
    #+begin_src bash
    nix flake update private-nix-config
-   git add -A hosts/<hostname> home/piotr/<hostname>.nix parts/nixos.nix flake.lock
+   git add -A modules/hosts/<hostname> flake.lock
    # The commit-msg hook only allows the private bump as this exact body line
    git commit -m "feat(<hostname>): add host" -m "Bump private-nix-config"
    git push
@@ -154,7 +152,7 @@ sudo nix store info --store "ssh-ng://nix-ssh@thinkpad-x1-g3.local?ssh-key=/etc/
 
 * Optional: Static IP
 
-When you have a LAN IP assigned, add to =hosts/<hostname>/default.nix=:
+When you have a LAN IP assigned, add to =modules/hosts/<hostname>/default.nix= and =configuration.nix=:
 
 #+begin_src nix
 networking.interfaces.end0.ipv4.addresses = [{

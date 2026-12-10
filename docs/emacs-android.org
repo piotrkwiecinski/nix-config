@@ -35,7 +35,7 @@ ssh-copy-id piotr@<thinkpad-tailscale-ip>
 #+end_src
 
 Alternatively, add the key the nix way in
-=modules/nixos/features/user-piotr.nix=:
+=modules/users/piotr/default.nix=:
 
 #+begin_src nix
 users.users.piotr.openssh.authorizedKeys.keys = [

@@ -67,31 +67,38 @@ Private flake inputs are fetched from GitHub with the token in the =nix-access-t
 
 *** Remote Deployment
 
-homeserver and homerpilab rebuild themselves from a clone in =~/nix-config=, fetching from cache.nixos.org: nightly through =nix-config-auto-rebuild= (=outputs.nixosModules.auto-rebuild=), or on demand with =nix develop -c pi-switch <host>= after a push. A first deploy, or a Pi without the token yet, goes from the thinkpad instead. See "Deploying future updates" in [[file:docs/rpi-setup.org][docs/rpi-setup.org]].
+homeserver and homerpilab rebuild themselves from a clone in =~/nix-config=, fetching from cache.nixos.org: nightly through =nix-config-auto-rebuild= (the =auto-rebuild= aspect), or on demand with =nix develop -c pi-switch <host>= after a push. A first deploy, or a Pi without the token yet, goes from the thinkpad instead. See "Deploying future updates" in [[file:docs/rpi-setup.org][docs/rpi-setup.org]].
 
 ** Adding a New Host
 
-1. Create =hosts/{hostname}/default.nix= with the host-specific system configuration. =mkHost= already adds =modules/nixos/base.nix= (nixpkgs, home-manager, the piotr user, nix settings, locale, SSH, resolved, Tailscale) and the private sops modules. Import on top of that:
-   - =./hardware-configuration.nix=
-   - Profiles: =outputs.nixosModules.server= (always-on), =outputs.nixosModules.desktop= (GNOME workstation), =outputs.nixosModules.rpi4= (Raspberry Pi 4, includes =server=)
-   - Features: =outputs.nixosModules.samba=, =outputs.nixosModules.wifi-watchdog=, =outputs.nixosModules.home-cache= (Harmonia substituter on homerpilab), =outputs.nixosModules.auto-rebuild= (nightly self-rebuild), =outputs.nixosModules.{hyprland,cosmic}= (extra desktop sessions)
-   - Any relevant =inputs.private-nix-config.nixosModules.*= for secrets
-   - Optionally: =inputs.hardware.nixosModules.{profile}=, =inputs.disko.nixosModules.disko=
+Everything lives under =modules/=, and every =.nix= file there is a flake-parts module (import-tree); files and directories starting with =_= are skipped, which is where plain NixOS modules such as hardware configs go. Hosts are [[https://den.denful.dev/][den]] hosts: a declaration plus an aspect of the same name.
 
-2. Create =hosts/{hostname}/hardware-configuration.nix= (generate with =nixos-generate-config= or copy from an existing host)
-
-3. Create =home/piotr/{hostname}.nix=. This is the home-manager entry point for the host:
-   - Servers import =./global= (git, nix settings, CLI basics)
-   - Desktop machines import =./profiles/workstation.nix= (global + emacs, direnv, firefox, fonts)
-   - Add further =./features/*= as needed
-
-4. Register the host in =parts/nixos.nix=:
+1. Create =modules/hosts/{hostname}/default.nix= with the declaration and what the host includes:
    #+begin_src nix
-   new-host = mkHost { hostname = "new-host"; };
-   # For aarch64: mkHost { hostname = "new-host"; system = "aarch64-linux"; };
-   #+end_src
+   { den, ... }:
+   {
+     den.hosts.x86_64-linux.new-host = {   # or aarch64-linux
+       description = "What it is for";
+       lanIp = "192.168.68.x";             # optional: DHCP reservation, read through `lan.<host>`
+       isWorkstation = true;               # optional: piotr gets the workstation home
+       users.piotr = { };
+     };
 
-5. Stage all new files: =git add hosts/new-host/ home/piotr/new-host.nix= (flakes only see git-tracked files)
+     den.aspects.new-host = {
+       includes = [ den.aspects.desktop ];  # server, desktop, rpi4, samba, home-cache, auto-rebuild, hyprland, cosmic, ...
+       nixos.imports = [ ./_hardware-configuration.nix ];
+     };
+   }
+   #+end_src
+   Every host already gets =den.aspects.base= (nixpkgs, home-manager, nix settings, locale, SSH, resolved, Tailscale), the hostname, and the piotr user with its home (=modules/users/piotr/=). nix-config-private adds the host's secrets to the same aspect from its =den/= directory.
+
+2. Put the host's own system config in =modules/hosts/{hostname}/configuration.nix= (=den.aspects.{hostname}.nixos = ...=) and its hardware config in =_hardware-configuration.nix= (generate with =nixos-generate-config=).
+
+3. Host-specific home config goes on the host's =piotr= child: =den.aspects.{hostname}.piotr.homeManager = ...= (see =modules/hosts/thinkpad-x1-g3/home.nix=). A plain =homeManager= key on the host aspect is dropped: host scope only delivers =nixos=.
+
+4. New inputs: declare them in the module that uses them (=flake-file.inputs.<name> = ...=), then regenerate =flake.nix= with =nix run .#write-flake=.
+
+5. Stage all new files: =git add modules/hosts/new-host/= (flakes only see git-tracked files)
 
 6. Build and switch on the new host: =nix develop -c nix-switch=
 
@@ -147,28 +154,30 @@ The ISO boots into a GNOME desktop with Emacs, Claude Code, git, disko, btrfs-pr
 ** Directory Layout
 
 #+begin_src
-hosts/                     # Per-host NixOS configurations
-  {hostname}/
-    default.nix            # Host-specific system config
-    disk-config.nix        # Disko declarative disk layout (optional)
-    hardware-configuration.nix
-  homeserver/backup.nix    # restic backups + homeserver-restore (restore.sh)
-  homeserver/{bluetti-bt,solarman}.nix  # Home Assistant custom integrations
+flake.nix                  # Generated by flake-file: `nix run .#write-flake`
+
+modules/                   # Every .nix file is a flake-parts module (import-tree); _* is skipped
+  dendritic.nix            # den + flake-file setup, core inputs
+  den/                     # Host schema (lanIp, isWorkstation), defaults every host and user gets
+  users/piotr/             # The piotr user aspect: account, home basics, git
+  aspects/                 # Reusable aspects: base, server, desktop, rpi4, samba, wifi-watchdog,
+                           # home-cache, auto-rebuild, workstation, emacs, direnv, firefox, mpv,
+                           # flake-auto-update, hyprland/ and cosmic/ (NixOS + home parts)
+  hosts/{hostname}/
+    default.nix            # den.hosts declaration and the aspects the host includes
+    configuration.nix      # Host-specific system config
+    home.nix               # Host-specific home config (optional)
+    _hardware-configuration.nix
+    _disk-config.nix       # Disko declarative disk layout (optional)
+  hosts/homeserver/_backup.nix   # restic backups + homeserver-restore (restore.sh)
+  hosts/homeserver/_{bluetti-bt,solarman}.nix  # Home Assistant custom integrations
+  hosts/iso/_configuration.nix   # Installer ISO (plain nixosSystem, flake/iso.nix)
+  flake/                   # Flake outputs: dev-shell, formatter, overlays, packages, checks, iso,
+                           # templates, private (nix-config-private's den modules)
+
+private-stub/              # Empty stand-in for nix-config-private (--override-input): all but the hosts evaluate
 
 checks/                    # VM tests, run by `nix flake check` (x86_64)
-
-home/piotr/                # Home-manager configurations
-  global/                  # Shared across all hosts (git, nix settings, CLI basics)
-  profiles/                # Bundles of features (workstation)
-  features/                # Optional modules (emacs, direnv, firefox, mpv, hyprland, cosmic)
-  {hostname}.nix           # Host-specific user config
-
-modules/nixos/             # Shared NixOS modules, exported as nixosModules.*
-  base.nix                 # Added to every host by mkHost
-  profiles/                # server, desktop, rpi4
-  features/                # user-piotr, samba, wifi-watchdog, home-cache, auto-rebuild, hyprland, cosmic
-
-parts/                     # Flake-parts modules (nixos, modules, checks, iso, overlays, dev-shell, formatter, packages, templates)
 
 overlays/modifications/    # Package overlays (auto-loaded, no registration needed)
 
