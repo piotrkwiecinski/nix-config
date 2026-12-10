@@ -69,7 +69,10 @@ let
   mkAutoUpdateScript =
     {
       name,
-      inputsToUpdate,
+      # Either the inputs to update, or (skipInputs) every root input of
+      # flake.lock but these, so a newly added input is never left out.
+      inputsToUpdate ? null,
+      skipInputs ? null,
       commitMessage,
       # Runs after the preflight, holding the lock; `exit 0` skips the run.
       precheck ? "",
@@ -92,7 +95,19 @@ let
 
       cp flake.lock flake.lock.bak
 
-      nix flake update ${lib.concatStringsSep " " inputsToUpdate}
+      ${
+        if skipInputs != null then
+          ''
+            mapfile -t inputs < <(${lib.getExe pkgs.jq} -r \
+              --argjson skip ${lib.escapeShellArg (builtins.toJSON skipInputs)} \
+              '.nodes[.root].inputs | keys - $skip | .[]' flake.lock)
+            # No names would update every input, the skipped ones included.
+            [ "''${#inputs[@]}" -gt 0 ] || { echo "No inputs to update in flake.lock" >&2; exit 1; }
+            nix flake update "''${inputs[@]}"
+          ''
+        else
+          "nix flake update ${lib.escapeShellArgs inputsToUpdate}"
+      }
 
       if git diff --quiet flake.lock; then
         rm -f flake.lock.bak
@@ -157,18 +172,10 @@ let
 
   updateFlakeInputsScript = mkAutoUpdateScript {
     name = "update-flake-inputs";
-    # nixpkgs-unstable-cuda is deliberately absent; see updateCudaScript.
-    inputsToUpdate = [
-      "nixpkgs"
-      "nixpkgs-unstable"
-      "flake-parts"
-      "systems"
-      "hardware"
-      "home-manager"
-      "emacs-overlay"
-      "disko"
-      "treefmt-nix"
-      "private-nix-config"
+    # These two have their own timers; see updateCudaScript.
+    skipInputs = [
+      "nixpkgs-unstable-cuda"
+      "claude-code-overlay"
     ];
     commitMessage = "chore: auto-update";
   };
