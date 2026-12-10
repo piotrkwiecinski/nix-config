@@ -13,7 +13,6 @@
     package = lib.mkDefault pkgs.unstable.nixVersions.latest;
     settings = {
       experimental-features = [
-        "auto-allocate-uids"
         "nix-command"
         "flakes"
       ];

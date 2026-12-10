@@ -4,7 +4,7 @@
     { pkgs, ... }:
     {
       devShells.default = pkgs.mkShellNoCC {
-        NIX_CONFIG = "extra-experimental-features = nix-command flakes auto-allocate-uids";
+        NIX_CONFIG = "extra-experimental-features = nix-command flakes";
         # Tracked hooks, e.g. the commit-msg guard against leaking private
         # flake details into this public history.
         shellHook = ''
