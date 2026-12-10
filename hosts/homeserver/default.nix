@@ -200,12 +200,16 @@ in
   hardware.bluetooth.powerOnBoot = true;
 
   # Free ttyAMA0 from serial console so Bluetooth can use it
-  # (sd-image-aarch64.nix sets console=ttyAMA0 by default)
+  # (sd-image-aarch64.nix sets console=ttyAMA0 by default). mkForce drops
+  # every other module's parameters too, so the ones NixOS itself adds
+  # (root=, lsm=, loglevel=) are repeated here.
   boot.kernelParams = lib.mkForce [
     "console=ttyS0,115200n8"
     "console=tty0"
+    "root=fstab"
+    "loglevel=${toString config.boot.consoleLogLevel}"
+    "lsm=${lib.concatStringsSep "," config.security.lsm}"
     "nohibernate"
-    "loglevel=7"
   ];
 
   services.home-assistant = {
