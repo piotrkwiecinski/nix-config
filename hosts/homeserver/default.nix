@@ -1,8 +1,6 @@
 {
   config,
   pkgs,
-  inputs,
-  outputs,
   lib,
   ...
 }:
@@ -62,16 +60,8 @@ let
 in
 {
   imports = [
-    outputs.nixosModules.rpi4
-    outputs.nixosModules.samba
-    outputs.nixosModules.home-cache
-    outputs.nixosModules.auto-rebuild
     ./hardware-configuration.nix
     ./backup.nix
-    inputs.private-nix-config.nixosModules.homeserver-secrets
-    inputs.private-nix-config.nixosModules.homeserver
-    inputs.private-nix-config.nixosModules.homeserver-food-planner
-    inputs.private-nix-config.nixosModules.homeserver-pantry
   ];
 
   networking.hostName = "homeserver";

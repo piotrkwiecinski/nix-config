@@ -1,9 +1,7 @@
-{ pkgs, outputs, ... }:
+{ pkgs, ... }:
 {
   imports = [
     ./hardware-configuration.nix
-    outputs.nixosModules.server
-    outputs.nixosModules.desktop
   ];
 
   networking.hostName = "homelab";

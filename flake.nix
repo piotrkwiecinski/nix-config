@@ -5,6 +5,10 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
     nixpkgs-unstable-cuda.url = "github:NixOS/nixpkgs/nixos-unstable";
+    # Dendritic layout: hosts, users and aspects under den/
+    den.url = "github:denful/den";
+    import-tree.url = "github:vic/import-tree";
+
     flake-parts = {
       url = "github:hercules-ci/flake-parts";
       inputs.nixpkgs-lib.follows = "nixpkgs";
@@ -42,6 +46,7 @@
       url = "github:piotrkwiecinski/nix-config-private";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.sops-nix.follows = "sops-nix";
+      inputs.den.follows = "den";
     };
 
     claude-code-overlay.url = "github:sadjow/claude-code-nix";
@@ -63,7 +68,7 @@
         ./parts/formatter.nix
         ./parts/overlays.nix
         ./parts/packages.nix
-        ./parts/nixos.nix
+        (inputs.import-tree ./den)
         ./parts/modules.nix
         ./parts/checks.nix
         ./parts/iso.nix

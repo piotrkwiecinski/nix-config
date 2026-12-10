@@ -13,11 +13,6 @@ let
   accessTokens = config.sops.secrets."nix-access-tokens" or null;
 in
 {
-  imports = [
-    inputs.home-manager.nixosModules.home-manager
-    ./features/user-piotr.nix
-  ];
-
   nixpkgs = {
     config.allowUnfree = true;
     overlays = [

@@ -1,22 +1,11 @@
 {
   config,
   lib,
-  inputs,
-  outputs,
   ...
 }:
 {
   imports = [
-    outputs.nixosModules.rpi4
-    outputs.nixosModules.samba
-    outputs.nixosModules.home-cache
-    outputs.nixosModules.auto-rebuild
     ./hardware-configuration.nix
-    # sops secrets and the home Wi-Fi profile
-    inputs.private-nix-config.nixosModules.homerpilab-secrets
-    inputs.private-nix-config.nixosModules.homerpilab-shares
-    # buildbot-nix master and worker (CI for Forgejo repos)
-    inputs.private-nix-config.nixosModules.homerpilab-ci
   ];
 
   networking.hostName = "homerpilab";
