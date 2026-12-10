@@ -549,8 +549,6 @@ in
 
   programs.ydotool.enable = true;
 
-  programs.firefox.enable = true;
-
   programs.gnupg.agent = {
     enable = true;
     enableSSHSupport = true;
