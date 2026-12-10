@@ -7,10 +7,56 @@
   ...
 }:
 let
-  lanSslConfig = ''
-    ssl_certificate ${config.sops.secrets."homeserver-lan-cert".path};
-    ssl_certificate_key ${config.sops.secrets."homeserver-lan-key".path};
-  '';
+  # Apps behind nginx: local port, the port of their Tailscale vhost, and
+  # extra directives for the proxied location.
+  proxiedApps = {
+    hass = {
+      port = 8123;
+      tailscalePort = 8443;
+    };
+    paperless = {
+      port = 28981;
+      tailscalePort = 8444;
+      extraConfig = ''
+        proxy_read_timeout 300;
+        proxy_connect_timeout 300;
+        proxy_send_timeout 300;
+        client_max_body_size 100M;
+      '';
+    };
+    forgejo = {
+      port = 3000;
+      tailscalePort = 8447;
+      extraConfig = ''
+        client_max_body_size 512M;
+      '';
+    };
+  };
+
+  proxyVhost =
+    app:
+    {
+      port,
+      certificate,
+      key,
+    }:
+    {
+      onlySSL = true;
+      sslCertificate = certificate;
+      sslCertificateKey = key;
+      listen = [
+        {
+          addr = "0.0.0.0";
+          inherit port;
+          ssl = true;
+        }
+      ];
+      locations."/" = {
+        proxyPass = "http://127.0.0.1:${toString app.port}";
+        proxyWebsockets = true;
+        extraConfig = app.extraConfig or "";
+      };
+    };
   bluetti-bt = import ./bluetti-bt.nix { inherit pkgs; };
   solarman = import ./solarman.nix { inherit pkgs; };
 in
@@ -61,135 +107,34 @@ in
     recommendedProxySettings = true;
     recommendedGzipSettings = true;
 
-    virtualHosts."_redirect" = {
-      serverName = "_";
-      listen = [
-        {
-          addr = "0.0.0.0";
-          port = 80;
-        }
-      ];
-      extraConfig = ''
-        return 301 https://$host$request_uri;
-      '';
-    };
-
-    virtualHosts."hass.homeserver.local" = {
-      listen = [
-        {
-          addr = "0.0.0.0";
-          port = 443;
-          ssl = true;
-        }
-      ];
-      extraConfig = lanSslConfig;
-      locations."/" = {
-        proxyPass = "http://127.0.0.1:8123";
-        proxyWebsockets = true;
-      };
-    };
-
-    virtualHosts."paperless.homeserver.local" = {
-      listen = [
-        {
-          addr = "0.0.0.0";
-          port = 443;
-          ssl = true;
-        }
-      ];
-      extraConfig = lanSslConfig;
-      locations."/" = {
-        proxyPass = "http://127.0.0.1:28981";
-        proxyWebsockets = true;
+    virtualHosts = {
+      "_redirect" = {
+        serverName = "_";
+        listen = [
+          {
+            addr = "0.0.0.0";
+            port = 80;
+          }
+        ];
         extraConfig = ''
-          proxy_read_timeout 300;
-          proxy_connect_timeout 300;
-          proxy_send_timeout 300;
-          client_max_body_size 100M;
+          return 301 https://$host$request_uri;
         '';
       };
-    };
-
-    virtualHosts."forgejo.homeserver.local" = {
-      listen = [
-        {
-          addr = "0.0.0.0";
-          port = 443;
-          ssl = true;
-        }
-      ];
-      extraConfig = lanSslConfig;
-      locations."/" = {
-        proxyPass = "http://127.0.0.1:3000";
-        proxyWebsockets = true;
-        extraConfig = ''
-          client_max_body_size 512M;
-        '';
+    }
+    # Each app gets <name>.homeserver.local on 443 (local CA certificate) and
+    # <name>-tailscale on its own port (Tailscale certificate).
+    // lib.concatMapAttrs (name: app: {
+      "${name}.homeserver.local" = proxyVhost app {
+        port = 443;
+        certificate = config.sops.secrets."homeserver-lan-cert".path;
+        key = config.sops.secrets."homeserver-lan-key".path;
       };
-    };
-
-    virtualHosts."hass-tailscale" = {
-      listen = [
-        {
-          addr = "0.0.0.0";
-          port = 8443;
-          ssl = true;
-        }
-      ];
-      extraConfig = ''
-        ssl_certificate /var/lib/tailscale-certs/homeserver.crt;
-        ssl_certificate_key /var/lib/tailscale-certs/homeserver.key;
-      '';
-      locations."/" = {
-        proxyPass = "http://127.0.0.1:8123";
-        proxyWebsockets = true;
+      "${name}-tailscale" = proxyVhost app {
+        port = app.tailscalePort;
+        certificate = "/var/lib/tailscale-certs/homeserver.crt";
+        key = "/var/lib/tailscale-certs/homeserver.key";
       };
-    };
-
-    virtualHosts."paperless-tailscale" = {
-      listen = [
-        {
-          addr = "0.0.0.0";
-          port = 8444;
-          ssl = true;
-        }
-      ];
-      extraConfig = ''
-        ssl_certificate /var/lib/tailscale-certs/homeserver.crt;
-        ssl_certificate_key /var/lib/tailscale-certs/homeserver.key;
-      '';
-      locations."/" = {
-        proxyPass = "http://127.0.0.1:28981";
-        proxyWebsockets = true;
-        extraConfig = ''
-          proxy_read_timeout 300;
-          proxy_connect_timeout 300;
-          proxy_send_timeout 300;
-          client_max_body_size 100M;
-        '';
-      };
-    };
-
-    virtualHosts."forgejo-tailscale" = {
-      listen = [
-        {
-          addr = "0.0.0.0";
-          port = 8447;
-          ssl = true;
-        }
-      ];
-      extraConfig = ''
-        ssl_certificate /var/lib/tailscale-certs/homeserver.crt;
-        ssl_certificate_key /var/lib/tailscale-certs/homeserver.key;
-      '';
-      locations."/" = {
-        proxyPass = "http://127.0.0.1:3000";
-        proxyWebsockets = true;
-        extraConfig = ''
-          client_max_body_size 512M;
-        '';
-      };
-    };
+    }) proxiedApps;
   };
 
   # Bluetooth (required for Bluetti BLE integration)
