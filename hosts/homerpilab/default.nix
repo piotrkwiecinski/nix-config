@@ -21,6 +21,9 @@
 
   networking.hostName = "homerpilab";
 
+  # Serves the binary cache the other hosts substitute from
+  homeCache.server.enable = true;
+
   # An hour before homeserver's, so the two Pis never switch at once; keeps
   # clear of the Sunday 04:00 restic prune/check.
   services.nix-config-auto-rebuild = {
