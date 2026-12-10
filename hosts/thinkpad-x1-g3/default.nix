@@ -407,6 +407,17 @@ in
     serviceConfig.LogRateLimitIntervalSec = 0;
   };
 
+  # The GDM greeter (dynamic users gdm-greeter, gdm-greeter-N, all in group
+  # gdm) runs its own PipeWire/WirePlumber. At autologin it probes sof-hda-dsp
+  # at the same moment as the user session, holds the speaker PCM, and the
+  # user's WirePlumber gets EBUSY, marks the HiFi profiles unsupported and
+  # leaves the card on "off" (Dummy Output only). The greeter needs no audio.
+  systemd.user.sockets.pipewire.unitConfig.ConditionGroup = "!gdm";
+  systemd.user.sockets.pipewire-pulse.unitConfig.ConditionGroup = "!gdm";
+  systemd.user.services.pipewire.unitConfig.ConditionGroup = "!gdm";
+  systemd.user.services.pipewire-pulse.unitConfig.ConditionGroup = "!gdm";
+  systemd.user.services.wireplumber.unitConfig.ConditionGroup = "!gdm";
+
   programs.appimage = {
     enable = true;
     binfmt = true;
