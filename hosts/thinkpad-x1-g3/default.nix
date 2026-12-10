@@ -379,24 +379,12 @@ in
     wireplumber.extraConfig."99-disable-suspend" = {
       "monitor.alsa.rules" = [
         {
+          # Entries in matches are alternatives: outputs or inputs
           matches = [
             { "node.name" = "~alsa_output.*"; }
-          ];
-          actions = {
-            update-props = {
-              "session.suspend-timeout-seconds" = 0;
-            };
-          };
-        }
-        {
-          matches = [
             { "node.name" = "~alsa_input.*"; }
           ];
-          actions = {
-            update-props = {
-              "session.suspend-timeout-seconds" = 0;
-            };
-          };
+          actions.update-props."session.suspend-timeout-seconds" = 0;
         }
       ];
     };
