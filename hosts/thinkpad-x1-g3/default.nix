@@ -39,6 +39,8 @@ in
     "plugdev"
     "ydotool"
   ];
+  # piotr's user services run without an active login session
+  users.users.piotr.linger = true;
 
   services.pcscd.enable = true;
 
@@ -588,8 +590,6 @@ in
       "d /home/piotr/.config/traefik 0755 piotr users -"
       "d /home/piotr/.config/traefik/dynamic 0755 piotr users -"
       "L+ /home/piotr/.config/traefik/dynamic/tls.toml - - - - ${traefikTlsConfig}"
-      # Enable lingering so piotr's user services run without an active login session
-      "f /var/lib/systemd/linger/piotr 0644 root root -"
     ];
 
   # Release of the first install; do not bump (see the option docs).
