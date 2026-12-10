@@ -13,7 +13,7 @@
   boot.loader.grub.device = "/dev/sda";
 
   virtualisation.docker.enable = true;
-  users.extraGroups.docker.members = [ "piotr" ];
+  users.groups.docker.members = [ "piotr" ];
 
   # Reinstalled on the HDD, so this starts from the current release
   system.stateVersion = "26.05";
