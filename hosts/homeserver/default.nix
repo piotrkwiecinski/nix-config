@@ -57,8 +57,8 @@ let
         extraConfig = app.extraConfig or "";
       };
     };
-  bluetti-bt = import ./bluetti-bt.nix { inherit pkgs; };
-  solarman = import ./solarman.nix { inherit pkgs; };
+  bluetti-bt = pkgs.callPackage ./bluetti-bt.nix { };
+  solarman = pkgs.callPackage ./solarman.nix { };
 in
 {
   imports = [
