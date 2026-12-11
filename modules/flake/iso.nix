@@ -1,4 +1,4 @@
-# Installer ISO: a plain nixosSystem next to the den hosts (no users, no base).
+# Not a den host: no users and no base aspect.
 { inputs, self, ... }:
 {
   flake.nixosConfigurations.iso = inputs.nixpkgs.lib.nixosSystem {

@@ -1,5 +1,3 @@
-# What a host declaration (den.hosts.<system>.<name>) can say about itself,
-# beyond den's own name/system/users.
 { config, lib, ... }:
 {
   den.schema.host =
@@ -22,8 +20,7 @@
       };
     };
 
-  # `lan.<host>`: the LAN address of every host that has one, for aspects
-  # that point at another host (the binary cache, local DNS, SSH config).
+  # The `lan` module argument: lan.<host> is that host's lanIp.
   _module.args.lan = lib.pipe config.den.hosts [
     lib.attrValues
     (lib.concatMap lib.attrValues)

@@ -26,7 +26,7 @@
       ./_hardware-configuration.nix
     ];
 
-    # piotr on this host only (home.nix has the rest of this home)
+    # piotr's home on this host only
     piotr.includes = [
       den.aspects.mpv
       den.aspects.flake-auto-update

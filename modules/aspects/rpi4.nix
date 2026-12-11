@@ -20,8 +20,6 @@
         "${inputs.nixpkgs}/nixos/modules/installer/sd-card/sd-image-aarch64.nix"
       ];
 
-      # x86_64 builds on the thinkpad (buildMachines below); the key comes from
-      # nix-config-private.
       sops.secrets.builder-key = { };
 
       # nixos-hardware's firmware module replaces the sd-image firmware partition;

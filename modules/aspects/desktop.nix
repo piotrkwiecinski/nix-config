@@ -1,6 +1,6 @@
 # GNOME workstation.
 {
-  # Every user on a desktop host (den's `user` class: users.users.<name>).
+  # den's `user` class: users.users.<name> of every user on the host
   # input: raw /dev/input access (every keyboard), so desktops only
   den.aspects.desktop.provides.to-users.user.extraGroups = [
     "audio"

@@ -16,8 +16,6 @@
       };
     in
     {
-      # Secrets read below. Their values (and owner, mode) come from
-      # nix-config-private, which sets this host's sops file.
       sops.secrets = {
         traefik-cert = { };
         traefik-key = { };

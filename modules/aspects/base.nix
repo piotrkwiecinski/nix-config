@@ -19,8 +19,8 @@
       accessTokens = config.sops.secrets."nix-access-tokens" or null;
     in
     {
-      # Every host can declare the secrets it reads (`sops.secrets.<name> = { }`);
-      # nix-config-private supplies each host's sops file and the values.
+      # Modules declare the secrets they read; nix-config-private sets each
+      # host's sops file, owners and modes.
       imports = [ inputs.sops-nix.nixosModules.sops ];
 
       nixpkgs = {

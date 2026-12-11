@@ -1,15 +1,12 @@
-# piotr: walked once per host that lists `users.piotr` (modules/hosts/*). The
-# `homeManager` parts (home.nix, git.nix) land in piotr's home there; `nixos`
-# lands in the host itself.
+# The piotr aspect continues in home.nix and git.nix.
 { den, lib, ... }:
 {
   den.aspects.piotr = {
     includes = [
-      # users.users.piotr (isNormalUser, home) and home.username/homeDirectory
+      # isNormalUser, home, and home.username/homeDirectory
       den.batteries.define-user
       # wheel and networkmanager
       den.batteries.primary-user
-      # emacs, direnv, firefox and fonts on machines with a desktop
       (
         { host, ... }:
         {
@@ -18,7 +15,7 @@
       )
     ];
 
-    # users.users.piotr (den's `user` class)
+    # den's `user` class is users.users.piotr
     user = {
       description = "Piotr Kwiecinski";
       openssh.authorizedKeys.keys = [

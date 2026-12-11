@@ -1,10 +1,5 @@
-# The flake is generated: every file under modules/ is a flake-parts module
-# (import-tree), and inputs are declared with `flake-file.inputs` next to the
-# module that uses them. After changing an input, regenerate flake.nix with
-#
-#   nix run .#write-flake
-#
-# `nix flake check` fails (check-flake-file) while flake.nix is stale.
+# flake.nix is generated from the `flake-file.inputs` modules declare:
+# regenerate it with `nix run .#write-flake` (check-flake-file fails while stale).
 { inputs, ... }:
 {
   imports = [
