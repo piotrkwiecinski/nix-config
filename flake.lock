@@ -397,11 +397,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797242273,
-        "narHash": "sha256-p54Ph9LdX8emRRYHpdmcB6rKBb8X0T8tHhKAEvEwk04=",
+        "lastModified": 1797242528,
+        "narHash": "sha256-MPCdFr8bsMWfLDGY5wyGqWEvu+LY6tkVBaiTk2t+4U4=",
         "owner": "piotrkwiecinski",
         "repo": "nix-config-private",
-        "rev": "48bff8e7b2b6b008ed52c57c8b2923911ec76e69",
+        "rev": "01a6b7ff6852a89ad34ffae9637d0ab0f92299ba",
         "type": "github"
       },
       "original": {
