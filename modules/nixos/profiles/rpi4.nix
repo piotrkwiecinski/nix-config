@@ -37,7 +37,22 @@
     settings = {
       builders-use-substitutes = true;
       max-jobs = 4;
+      # With keep-derivations (the default), a rooted build result keeps
+      # everything that built it: nixbot's roots on homerpilab then hold the
+      # cargo dependency builds too, not only the check outputs, and Harmonia
+      # goes on serving them.
+      keep-outputs = true;
+      # The store is only collected when the disk runs low, during a build:
+      # below 30 GiB free, until 60 GiB are. A native rebuild of a crate's
+      # dependencies takes the Pi far longer than the space is worth.
+      min-free = 30 * 1024 * 1024 * 1024;
+      max-free = 60 * 1024 * 1024 * 1024;
     };
+
+    # base.nix's weekly `nix-collect-garbage --delete-older-than 7d` sweeps
+    # every unrooted path, which is most of what CI and the agent loop built
+    # that week. nix-expire-generations below still drops the old generations.
+    gc.automatic = lib.mkForce false;
 
     distributedBuilds = true;
     buildMachines = [
@@ -58,6 +73,27 @@
         ];
       }
     ];
+  };
+
+  # home-manager's own weekly collection (home/piotr/global) sweeps the whole
+  # store as well.
+  home-manager.users.piotr.nix.gc.automatic = lib.mkForce false;
+
+  # Drops system, user and home-manager generations older than a week without
+  # collecting the store: the paths they held go when min-free next triggers.
+  systemd.services.nix-expire-generations = {
+    description = "Drop Nix profile generations older than 7 days";
+    startAt = "weekly";
+    path = [ config.nix.package ];
+    script = ''
+      for profile in /nix/var/nix/profiles/system \
+        /home/*/.local/state/nix/profiles/profile \
+        /home/*/.local/state/nix/profiles/home-manager; do
+        [ -e "$profile" ] || continue
+        nix profile wipe-history --profile "$profile" --older-than 7d
+      done
+    '';
+    serviceConfig.Type = "oneshot";
   };
 
   # The thinkpad is the remote builder; pin its host key instead of trusting
