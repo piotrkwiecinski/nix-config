@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# `nix flake check`, then a GC root on every check it built, so the next
+# garbage collection keeps them. With keep-outputs (set on all hosts) a
+# rooted check also keeps what built it: the dependency-only derivations,
+# which are the slow part to get back.
+#
+# The roots live under the git common dir, one set for every worktree, and
+# each run replaces the last, so a superseded dependency build is collected.
+# Extra arguments go to `nix flake check` (e.g. --keep-going).
+set -euo pipefail
+
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+
+nix flake check "$@"
+
+system=$(nix eval --raw --impure --expr builtins.currentSystem)
+roots=$(git rev-parse --path-format=absolute --git-common-dir)/check-roots
+names=$(nix eval --raw ".#checks.$system" --apply 'c: builtins.concatStringsSep " " (builtins.attrNames c)')
+
+rm -rf "$roots"
+mkdir -p "$roots"
+for name in $names; do
+  # Already built by the check above; this only adds the root.
+  nix build ".#checks.$system.$name" --out-link "$roots/$name"
+done

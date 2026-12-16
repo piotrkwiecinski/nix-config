@@ -13,8 +13,10 @@ the logic lives in the library so unit tests and doctests reach it.
   all/pedantic/nursery plus unwrap/expect/indexing/arithmetic/`as`).
   Integration test files carry a crate-level `#![allow(...)]` for the
   panicking-in-tests lints.
-- `nix flake check` builds the package and runs clippy, nextest, doctests
-  and rustdoc with `-D warnings`.
+- `nix/check` runs `nix flake check` (the package, clippy, nextest, doctests
+  and rustdoc with `-D warnings`) and roots what it built, so garbage
+  collection keeps the dependency builds. Use it instead of a bare
+  `nix flake check`.
 
 ## Documentation
 
@@ -32,7 +34,7 @@ rustdoc is part of the code, and the lints enforce most of it:
 
 1. `rg -l 'rust[-_]cli[-_]template' | xargs sed -i 's/rust-cli-template/NAME/g; s/rust_cli_template/NAME_UNDERSCORED/g'`
 2. Set `description` in `flake.nix`, `Cargo.toml` and `nix/package.nix`.
-3. `nix develop -c cargo generate-lockfile && git add -A && nix flake check`
+3. `nix develop -c cargo generate-lockfile && git add -A && nix/check`
 4. GitHub: Settings → Actions → allow GitHub Actions to create pull
    requests (the weekly flake-lock update needs it).
 5. Replace `greet` with real commands, and delete this section.
