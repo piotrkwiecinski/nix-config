@@ -150,7 +150,9 @@ in
   nix = {
     settings = {
       max-jobs = 4;
-      cores = 4;
+      # 12 of the 16 threads: a single derivation (a crate's dependencies) builds
+      # about twice as fast as with 4, and the desktop keeps the rest.
+      cores = 12;
       max-substitution-jobs = 32;
       http-connections = 50;
       stalled-download-timeout = 15;
