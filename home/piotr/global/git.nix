@@ -158,6 +158,7 @@
       ".dir-locals.el"
 
       ".claude/settings.local.json"
+      ".claude/worktrees/"
     ];
   };
 
