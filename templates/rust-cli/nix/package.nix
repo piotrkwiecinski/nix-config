@@ -35,7 +35,12 @@ let
   );
 
   # Adds the dev-dependencies and check metadata the checks below reuse.
-  testCargoArtifacts = craneLib.buildDepsOnly commonArgs;
+  # Starts from the release build above, so its `cargo build` finds every
+  # dependency compiled already; buildDepsOnly itself takes no artifacts,
+  # hence the override.
+  testCargoArtifacts = (craneLib.buildDepsOnly commonArgs).overrideAttrs {
+    inherit cargoArtifacts;
+  };
 in
 craneLib.buildPackage (
   commonArgs
