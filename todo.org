@@ -1,0 +1,21 @@
+#+TITLE: nix-config tasks
+#+TODO: TODO(t) READY(r) WIP(w!) REVIEW(v@) STUCK(s@) | DONE(d) CANCELLED(c@)
+#+STARTUP: logdrawer logdone
+#+FILETAGS: :project:nix_config:
+#+ARCHIVE: .archive/todo.org::
+#+PROPERTY: AGENT_DELIVERY local
+#+PROPERTY: AGENT_COMMIT_TODO t
+#+PROPERTY: AGENT_MATCH +project+nix_config+agent-epic
+#+PROPERTY: AGENT_DEPLOY ask
+#+PROPERTY: AGENT_ENGINE daemon
+
+Agent loop backlog for nix-config. Conventions:
+- This file is public, like the repo: no secrets, private hostnames or
+  addresses, client names, or anything about what the private flake input holds.
+- =READY= means refined: an agent may take it if it is tagged =:agent:= and
+  every =:BLOCKER:= task is DONE.
+- Every task follows CLAUDE.md: new files staged before a nix build, =nix fmt=
+  formatting, =nix flake check= passing, Conventional Commits. No task switches
+  or deploys a host, or changes =flake.lock= unless it says so.
+- Epics (=:epic:=) are never picked. Their checklist is ticked as subtasks finish.
+
