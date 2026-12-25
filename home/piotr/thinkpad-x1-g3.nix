@@ -199,7 +199,6 @@ in
       nil
       slack
       yt-dlp
-      devenv
       element-desktop
       bruno
       maven
@@ -223,11 +222,13 @@ in
     inherit (pkgs.unstable.nixVersions) latest;
     inherit (pkgs) claude-code;
     inherit (pkgs.unstable) mochi;
-    inherit (pkgs) zeroclaw;
+    inherit (pkgs.unstable) zeroclaw;
+    # Same version as unstable, whose devenv fails to build (nixpkgs issue 606560).
+    inherit (pkgs) devenv;
     # Not programs.obs-studio: that module wraps with the main nixpkgs' wrapOBS,
     # which must match the OBS version (the 32.x wrapper fails on OBS 33).
-    obs-studio = pkgs.unstable-cuda.wrapOBS {
-      plugins = with pkgs.unstable-cuda.obs-studio-plugins; [
+    obs-studio = pkgs.unstable.wrapOBS {
+      plugins = with pkgs.unstable.obs-studio-plugins; [
         wlrobs
         obs-pipewire-audio-capture
       ];

@@ -206,7 +206,7 @@ let
       description = "Auto-update nixpkgs-unstable-cuda when it is 30+ days old";
       timerDescription = "Timer for nixpkgs-unstable-cuda update";
       onCalendar = "Mon,Thu *-*-* 10:30:00";
-      # CUDA packages (ollama-cuda, obs-studio) may build from source.
+      # ollama-cuda may build from source.
       timeout = "3h";
     };
   };
