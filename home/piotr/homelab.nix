@@ -11,7 +11,7 @@
     unstable.signal-desktop
     unstable.slack
     unstable.spotify
-    unstable.jetbrains.idea
+    unstable.intellij-idea
     inkscape
     gimp
     yt-dlp

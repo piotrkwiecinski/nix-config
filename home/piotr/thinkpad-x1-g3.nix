@@ -218,7 +218,7 @@ in
     inherit (pkgs.unstable) pi-coding-agent;
     inherit (pkgs.unstable) davinci-resolve;
     inherit (pkgs.unstable.nerd-fonts) symbols-only;
-    inherit (pkgs.unstable.jetbrains) idea;
+    inherit (pkgs.unstable) intellij-idea;
     inherit (pkgs.unstable.nixVersions) latest;
     inherit (pkgs) claude-code;
     inherit (pkgs.unstable) mochi;
