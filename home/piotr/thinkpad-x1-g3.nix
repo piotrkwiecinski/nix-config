@@ -89,19 +89,6 @@ in
     card-timeout = 1;
   };
 
-  programs.obs-studio = {
-    enable = true;
-    package = (
-      pkgs.unstable-cuda.obs-studio.override {
-        cudaSupport = true;
-      }
-    );
-    plugins = with pkgs.unstable-cuda.obs-studio-plugins; [
-      wlrobs
-      obs-pipewire-audio-capture
-    ];
-  };
-
   dconf.settings = {
     "org/gnome/mutter" = {
       experimental-features = [
@@ -237,6 +224,14 @@ in
     inherit (pkgs) claude-code;
     inherit (pkgs.unstable) mochi;
     inherit (pkgs) zeroclaw;
+    # Not programs.obs-studio: that module wraps with the main nixpkgs' wrapOBS,
+    # which must match the OBS version (the 32.x wrapper fails on OBS 33).
+    obs-studio = pkgs.unstable-cuda.wrapOBS {
+      plugins = with pkgs.unstable-cuda.obs-studio-plugins; [
+        wlrobs
+        obs-pipewire-audio-capture
+      ];
+    };
   };
 
   programs.bash = {
