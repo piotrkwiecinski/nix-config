@@ -26,9 +26,7 @@
   programs.emacs.enable = true;
   programs.emacs.package = pkgs.unstable.emacsWithPackagesFromUsePackage {
     config = ./init.el;
-    # Not a pgtk build: only the default Emacs has its packages in
-    # nix-community's cache. It runs under XWayland.
-    package = pkgs.unstable.emacs;
+    package = pkgs.unstable.emacs31-pgtk;
     alwaysEnsure = true;
     # Let auto-detection fall back to the Nix cache-clean, after the project's
     # vendor/bin one and anything on exec-path. Its cache-clean.js is a wrapper
