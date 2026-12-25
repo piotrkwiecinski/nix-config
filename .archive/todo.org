@@ -1,0 +1,34 @@
+#+TITLE: nix-config tasks archive
+#+TODO: TODO(t) READY(r) WIP(w!) REVIEW(v@) STUCK(s@) | DONE(d) CANCELLED(c@)
+#+FILETAGS: :project:nix_config:
+
+* DONE [#C] Replace the renamed jetbrains.idea with intellij-idea     :agent:
+CLOSED: [2026-12-25 Fri 16:58]
+:PROPERTIES:
+:ID:       intellij-idea-rename
+:ARCHIVE_TIME: 2026-12-25 Fri 16:58
+:ARCHIVE_FILE: ~/projects/personal/nix-config/todo.org
+:ARCHIVE_CATEGORY: todo
+:ARCHIVE_TODO: DONE
+:ARCHIVE_ITAGS: project nix_config
+:END:
+:LOGBOOK:
+- State "DONE"       from "WIP"        [2026-12-25 Fri 16:58] \\
+  Merged task/replace-the-renamed-jetbrains-idea-with-intellij-intellij at 14b1b19; checks passed
+- State "WIP"        from "READY"      [2026-12-25 Fri 16:52] \\
+  Agent started: worktree .claude/worktrees/task-replace-the-renamed-jetbrains-idea-with-intellij-intellij, branch task/replace-the-renamed-jetbrains-idea-with-intellij-intellij, log .claude/worktrees/task-replace-the-renamed-jetbrains-idea-with-intellij-intellij.log
+:END:
+Evaluating the thinkpad-x1-g3 and homelab configurations prints:
+
+: evaluation warning: 'jetbrains.idea' has been renamed to/replaced by 'intellij-idea'
+
+Both uses take the package from =pkgs.unstable=, where =intellij-idea= exists (2026.3.1 on 2026-12-25):
+- =home/piotr/thinkpad-x1-g3.nix=: =inherit (pkgs.unstable.jetbrains) idea;= in =home.packages=' attrset. Replace with =inherit (pkgs.unstable) intellij-idea;=
+- =home/piotr/homelab.nix=: =unstable.jetbrains.idea=. Replace with =unstable.intellij-idea=
+
+Keep the package on =unstable=; don't touch =flake.lock=, other packages or any host.
+
+Acceptance:
+- =grep -rn 'jetbrains' --include=*.nix home hosts modules overlays pkgs parts= finds no use of =jetbrains.idea=.
+- For both hosts, =nix eval --raw .#nixosConfigurations.<host>.config.system.build.toplevel.drvPath --option eval-cache false= exits 0 and its stderr has no =jetbrains.idea= warning (without the option, a cached evaluation can hide it).
+- One commit: =fix(home): replace the renamed jetbrains.idea with intellij-idea=
