@@ -19,3 +19,21 @@ Agent loop backlog for nix-config. Conventions:
   or deploys a host, or changes =flake.lock= unless it says so.
 - Epics (=:epic:=) are never picked. Their checklist is ticked as subtasks finish.
 
+* READY [#C] Replace the renamed jetbrains.idea with intellij-idea    :agent:
+:PROPERTIES:
+:ID:       intellij-idea-rename
+:END:
+Evaluating the thinkpad-x1-g3 and homelab configurations prints:
+
+: evaluation warning: 'jetbrains.idea' has been renamed to/replaced by 'intellij-idea'
+
+Both uses take the package from =pkgs.unstable=, where =intellij-idea= exists (2026.3.1 on 2026-12-25):
+- =home/piotr/thinkpad-x1-g3.nix=: =inherit (pkgs.unstable.jetbrains) idea;= in =home.packages=' attrset. Replace with =inherit (pkgs.unstable) intellij-idea;=
+- =home/piotr/homelab.nix=: =unstable.jetbrains.idea=. Replace with =unstable.intellij-idea=
+
+Keep the package on =unstable=; don't touch =flake.lock=, other packages or any host.
+
+Acceptance:
+- =grep -rn 'jetbrains' --include=*.nix home hosts modules overlays pkgs parts= finds no use of =jetbrains.idea=.
+- For both hosts, =nix eval --raw .#nixosConfigurations.<host>.config.system.build.toplevel.drvPath --option eval-cache false= exits 0 and its stderr has no =jetbrains.idea= warning (without the option, a cached evaluation can hide it).
+- One commit: =fix(home): replace the renamed jetbrains.idea with intellij-idea=
