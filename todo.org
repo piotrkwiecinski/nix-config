@@ -19,9 +19,13 @@ Agent loop backlog for nix-config. Conventions:
   or deploys a host, or changes =flake.lock= unless it says so.
 - Epics (=:epic:=) are never picked. Their checklist is ticked as subtasks finish.
 
-* READY [#C] Replace the renamed jetbrains.idea with intellij-idea    :agent:
+* WIP [#C] Replace the renamed jetbrains.idea with intellij-idea      :agent:
 :PROPERTIES:
 :ID:       intellij-idea-rename
+:END:
+:LOGBOOK:
+- State "WIP"        from "READY"      [2026-12-25 Fri 16:52] \\
+  Agent started: worktree .claude/worktrees/task-replace-the-renamed-jetbrains-idea-with-intellij-intellij, branch task/replace-the-renamed-jetbrains-idea-with-intellij-intellij, log .claude/worktrees/task-replace-the-renamed-jetbrains-idea-with-intellij-intellij.log
 :END:
 Evaluating the thinkpad-x1-g3 and homelab configurations prints:
 
