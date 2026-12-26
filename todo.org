@@ -19,3 +19,25 @@ Agent loop backlog for nix-config. Conventions:
   or deploys a host, or changes =flake.lock= unless it says so.
 - Epics (=:epic:=) are never picked. Their checklist is ticked as subtasks finish.
 
+* READY [#B] rust-cli template: upgrade to Rust 1.100 and update all dependencies :agent:
+:PROPERTIES:
+:ID:       rust-1-100-template
+:END:
+nixos-unstable now carries rustc 1.100.1 (checked 2026-12-26). Move this project to it, update every dependency, and fix whatever the upgrade breaks.
+
+Scope:
+- Flake: =nix flake update=, all inputs. =rustc --version= in =nix develop= must then say 1.100.x.
+- Crates: update all direct dependencies to their latest stable release, breaking (semver-incompatible) ones included, by raising the requirements in Cargo.toml (e.g. =cargo upgrade --incompatible= from cargo-edit); then =cargo update= for the transitive ones. Read the changelog of each breaking bump.
+- Fix everything the upgrade causes: compile errors, deprecations, new clippy and rustdoc lints, rustfmt changes, failing tests, Nix build or VM-test failures. Fix the code; do not silence a lint with =allow=, weaken a lint setting, skip a test, or regenerate a golden file to get to green. Output and behaviour stay the same.
+- The =doCheck = false= override of cargo-llvm-cov, where the flake has one, was for a failure under rustc 1.99: drop it if the package now builds without it, else update its comment.
+- Update the Rust versions named in the docs and comments.
+
+Limits:
+- Do not add or remove a direct dependency; that needs the user's approval. If an upgrade calls for it, keep the old version and say so.
+- If a dependency cannot move to its latest release, keep the newest that works and record which one and why in the commit message.
+
+In this repository:
+- This is about =templates/rust-cli/= only, which new Rust projects start from. Run everything there: update =templates/rust-cli/flake.lock=, Cargo.toml and Cargo.lock. Do not touch the =flake.lock= at the root, and do not switch a host.
+- =nix flake check= must pass for the template itself, copied to a scratch git repository as a new project would be, as well as for this repository.
+
+Done when: rustc is 1.100.x, =cargo update --dry-run= has nothing left but recorded exceptions, the hooks and gate of CLAUDE.md/AGENTS.md pass, and =nix flake check= passes. Commit the flake, the crates and the fixes separately where each builds on its own, then deliver.
