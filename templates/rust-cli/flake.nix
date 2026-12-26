@@ -38,7 +38,8 @@
 
           rust-cli-template = pkgs.callPackage ./nix/package.nix { inherit craneLib; };
 
-          # nixpkgs' cargo-llvm-cov 0.9.0 fails its own check phase; skip it.
+          # nixpkgs' cargo-llvm-cov 0.9.4 still fails its own check phase under
+          # rustc 1.100 (the `issue520` test); skip it.
           cargo-llvm-cov = pkgs.cargo-llvm-cov.overrideAttrs { doCheck = false; };
         in
         {
