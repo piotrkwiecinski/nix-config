@@ -19,11 +19,14 @@ Agent loop backlog for nix-config. Conventions:
   or deploys a host, or changes =flake.lock= unless it says so.
 - Epics (=:epic:=) are never picked. Their checklist is ticked as subtasks finish.
 
-* WIP [#B] rust-cli template: upgrade to Rust 1.100 and update all dependencies :agent:
+* DONE [#B] rust-cli template: upgrade to Rust 1.100 and update all dependencies :agent:
+CLOSED: [2026-12-26 Sat 17:17]
 :PROPERTIES:
 :ID:       rust-1-100-template
 :END:
 :LOGBOOK:
+- State "DONE"       from "WIP"        [2026-12-26 Sat 17:17] \\
+  Merged task/rust-cli-template-upgrade-to-rust-1-100-and-update-rust-1-1 at 8747e86; checks passed
 - State "WIP"        from "READY"      [2026-12-26 Sat 17:06] \\
   Agent started: worktree .claude/worktrees/task-rust-cli-template-upgrade-to-rust-1-100-and-update-rust-1-1, branch task/rust-cli-template-upgrade-to-rust-1-100-and-update-rust-1-1, log .claude/worktrees/task-rust-cli-template-upgrade-to-rust-1-100-and-update-rust-1-1.log
 :END:
