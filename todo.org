@@ -19,9 +19,13 @@ Agent loop backlog for nix-config. Conventions:
   or deploys a host, or changes =flake.lock= unless it says so.
 - Epics (=:epic:=) are never picked. Their checklist is ticked as subtasks finish.
 
-* READY [#B] rust-cli template: upgrade to Rust 1.100 and update all dependencies :agent:
+* WIP [#B] rust-cli template: upgrade to Rust 1.100 and update all dependencies :agent:
 :PROPERTIES:
 :ID:       rust-1-100-template
+:END:
+:LOGBOOK:
+- State "WIP"        from "READY"      [2026-12-26 Sat 17:06] \\
+  Agent started: worktree .claude/worktrees/task-rust-cli-template-upgrade-to-rust-1-100-and-update-rust-1-1, branch task/rust-cli-template-upgrade-to-rust-1-100-and-update-rust-1-1, log .claude/worktrees/task-rust-cli-template-upgrade-to-rust-1-100-and-update-rust-1-1.log
 :END:
 nixos-unstable now carries rustc 1.100.1 (checked 2026-12-26). Move this project to it, update every dependency, and fix whatever the upgrade breaks.
 
