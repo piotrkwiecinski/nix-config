@@ -138,9 +138,6 @@ in
   };
 
   # Bluetooth (required for Bluetti BLE integration)
-  # The nixos-hardware overlay targets the vendor DT (uart0_pins); mainline
-  # bcm2711-rpi-4-b.dtb already has the bluetooth node on uart0
-  hardware.raspberry-pi."4".bluetooth.enable = false;
   hardware.bluetooth.enable = true;
   hardware.bluetooth.powerOnBoot = true;
 
