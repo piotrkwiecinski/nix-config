@@ -1,9 +1,24 @@
 name: CI
 
+# Docs, the agent loop's queue and editor/Claude config: the flake builds
+# from an explicit fileset (nix/package.nix) that holds none of these, so a
+# push of only these has nothing to check.
 on:
   pull_request:
+    paths-ignore: &unchecked
+      - todo.org
+      - .archive/**
+      - README.md
+      - CLAUDE.md
+      - AGENTS.md
+      - docs/**
+      - .claude/**
+      - .envrc
+      - .gitignore
+      - LICENSE*
   push:
     branches: [main]
+    paths-ignore: *unchecked
   workflow_dispatch:
 
 permissions:
