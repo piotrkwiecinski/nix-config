@@ -5,7 +5,10 @@
   ...
 }:
 {
-  imports = [ ./git.nix ];
+  imports = [
+    ./git.nix
+    ../features/cargo-clean-all.nix
+  ];
 
   # nixpkgs (overlays, unfree) comes from the system: home-manager runs as a
   # NixOS module with useGlobalPkgs.
