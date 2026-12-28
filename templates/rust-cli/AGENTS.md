@@ -9,7 +9,7 @@ the logic lives in the library so unit tests and doctests reach it.
 - TDD: write the failing test first (a unit test in the module, a doctest,
   or a CLI test in `tests/`), watch it fail, then implement.
 - Before every commit: `cargo nextest run`, `cargo test --doc` and
-  `cargo gate` (clippy `--all-targets -D warnings`; Cargo.toml denies
+  `cargo gate` (clippy `--workspace --all-targets -D warnings`; Cargo.toml denies
   all/pedantic/nursery plus unwrap/expect/indexing/arithmetic/`as`).
   Integration test files carry a crate-level `#![allow(...)]` for the
   panicking-in-tests lints.

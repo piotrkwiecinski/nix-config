@@ -1,2 +1,4 @@
 [alias]
-gate = "clippy --all-targets -- -D warnings"
+# --workspace: every member, also once the crate grows into a workspace whose
+# root keeps a [package] (cargo would otherwise lint the root crate alone).
+gate = "clippy --workspace --all-targets -- -D warnings"
