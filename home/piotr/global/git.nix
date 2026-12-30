@@ -18,6 +18,14 @@
       pull.rebase = true;
       rebase.autoStash = true;
 
+      # Keys git accepts when it checks an SSH signature. Without the file an
+      # SSH-signed commit reads as unsigned (%G? = N), which the pre-push hook
+      # below would refuse.
+      gpg.ssh.allowedSignersFile = "${builtins.path {
+        path = ../../../keys/allowed_signers;
+        name = "allowed_signers";
+      }}";
+
       # Config-based hook (git >= 2.54): runs in every repo alongside its own
       # hooks, even where core.hooksPath is set locally. Strips the session
       # trailer Claude Code appends to commit messages.

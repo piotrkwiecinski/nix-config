@@ -58,8 +58,22 @@ in
       defaultText = lib.literalExpression "[ ./keys/commit-signing.asc ]";
       description = ''
         Armored OpenPGP public keys. The fetched commit is built only if one of
-        them signed it; the unit fails otherwise. An empty list builds unsigned
-        commits too.
+        them, or a key in `allowedSigners`, signed it; the unit fails
+        otherwise. With this empty and `allowedSigners` null, unsigned commits
+        are built too.
+      '';
+    };
+
+    allowedSigners = lib.mkOption {
+      type = lib.types.nullOr lib.types.path;
+      default = builtins.path {
+        path = ../../../keys/allowed_signers;
+        name = "allowed_signers";
+      };
+      defaultText = lib.literalExpression "./keys/allowed_signers";
+      description = ''
+        SSH keys trusted to sign the fetched commit, in the format of git's
+        `gpg.ssh.allowedSignersFile`. Null trusts no SSH key.
       '';
     };
   };
@@ -83,6 +97,8 @@ in
         pkgs.procps
         pkgs.coreutils
         pkgs.gnupg
+        # ssh-keygen, which git runs to check an SSH signature
+        config.programs.ssh.package
         config.systemd.package
       ];
       environment.HOME = "/root";
@@ -122,16 +138,22 @@ in
         asUser() { runuser -u ${lib.escapeShellArg cfg.user} -- "$@"; }
         asUser git -C "$flake" fetch --quiet
         rev=$(asUser git -C "$flake" rev-parse '@{upstream}')
-        ${lib.optionalString (cfg.signingKeys != [ ]) ''
+        ${lib.optionalString (cfg.signingKeys != [ ] || cfg.allowedSigners != null) ''
           # Root checks the signature against keys from the store, in a keyring
           # of its own, so neither the clone's owner nor GitHub can vouch for a
-          # commit.
+          # commit. git picks OpenPGP or SSH by the signature it finds.
           export GNUPGHOME="$RUNTIME_DIRECTORY/gnupg"
           rm -rf "$GNUPGHOME"
           mkdir -m 700 "$GNUPGHOME"
           trap 'gpgconf --kill all; rm -rf "$GNUPGHOME"' EXIT
-          gpg --batch --quiet --import ${lib.escapeShellArgs cfg.signingKeys}
-          if ! git -c safe.directory="$flake" -C "$flake" verify-commit "$rev" 2>/dev/null; then
+          ${lib.optionalString (cfg.signingKeys != [ ]) ''
+            gpg --batch --quiet --import ${lib.escapeShellArgs cfg.signingKeys}
+          ''}
+          if ! git -c safe.directory="$flake" -C "$flake" \
+            -c gpg.ssh.allowedSignersFile=${
+              if cfg.allowedSigners == null then "/dev/null" else cfg.allowedSigners
+            } \
+            verify-commit "$rev" 2>/dev/null; then
             echo "<3>$rev is not signed by a trusted key; not building it."
             exit 1
           fi
