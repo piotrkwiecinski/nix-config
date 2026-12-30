@@ -141,8 +141,6 @@ in
     };
   };
 
-  services.thermald.enable = true;
-
   services.fwupd.enable = true;
 
   networking.hostName = "thinkpad-x1-g3";
@@ -479,6 +477,17 @@ in
     MemoryHigh = "10G";
     MemoryMax = "12G";
     MemorySwapMax = "2G";
+    # `ollama serve` is Type=exec, so the unit counts as started before it
+    # listens, and ollama-model-loader (After=ollama.service) failed its first
+    # run on every boot. Hold "started" until the API answers.
+    ExecStartPost = pkgs.writeShellScript "ollama-wait-ready" ''
+      for _ in $(seq 150); do
+        ${lib.getExe config.services.ollama.package} list >/dev/null 2>&1 && exit 0
+        sleep 0.2
+      done
+      echo "ollama did not answer within 30s" >&2
+      exit 1
+    '';
   };
 
   services.traefik = {
