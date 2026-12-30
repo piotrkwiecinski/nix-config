@@ -564,8 +564,8 @@ of the bar, so it has to be the bar's own.")
 ;; rust-analyzer replies are large; the 64k default means many reads per message.
 (setq read-process-output-max (* 1024 1024))
 
+;; From GNU ELPA (no `:ensure nil'): newer than the copy built into Emacs.
 (use-package eglot
-  :ensure nil
   :bind (:map eglot-mode-map
          ("C-c l r" . eglot-rename)
          ("C-c l a" . eglot-code-actions)
