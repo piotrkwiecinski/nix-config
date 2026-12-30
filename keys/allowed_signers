@@ -1,3 +1,8 @@
 # SSH keys trusted to sign commits (git's gpg.ssh.allowedSignersFile format).
 # Used by home/piotr/global/git.nix and modules/nixos/features/auto-rebuild.nix.
+# thinkpad-x1-g3 (~/.ssh/git_signing)
 2151333+piotrkwiecinski@users.noreply.github.com,piotr@noreply.forgejo.homeserver.local namespaces="git" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIS7lpRYCG0BlLqBkui9ZAssTbTeoJpDLKlO/McdhH2g
+# homeserver agents
+2151333+piotrkwiecinski@users.noreply.github.com,piotr@noreply.forgejo.homeserver.local namespaces="git" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMW3um6Hgq0wtHQNrZ+8BhWNhP7Gnbh8C+zQZCwfKZeP
+# homerpilab agents
+2151333+piotrkwiecinski@users.noreply.github.com,piotr@noreply.forgejo.homeserver.local namespaces="git" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBVr/p74jfIfAuAulUY2isXGTbLuADkgiboty+SOaNrp
