@@ -112,8 +112,9 @@
         contents = {
           user = {
             email = "piotr@noreply.forgejo.homeserver.local";
-            signingKey = "EC0DE1CB9D5258B4";
+            signingKey = "~/.ssh/git_signing.pub";
           };
+          gpg.format = "ssh";
           commit.gpgSign = true;
           tag.gpgSign = true;
           core.sshCommand = "ssh -i ~/.ssh/forgejo_homeserver";
@@ -130,9 +131,10 @@
           contents = {
             user = {
               email = "2151333+piotrkwiecinski@users.noreply.github.com";
-              signingKey = "EC0DE1CB9D5258B4";
+              signingKey = "~/.ssh/git_signing.pub";
             };
 
+            gpg.format = "ssh";
             commit.gpgSign = true;
             tag.gpgSign = true;
 
