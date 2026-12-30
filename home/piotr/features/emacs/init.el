@@ -325,11 +325,9 @@ buffer's own when it has one (envrc)."
   :hook ((elfeed-show-mode . olivetti-mode)
          (olivetti-mode . pk--olivetti-sync-mode-line)))
 
-(use-package hide-mode-line)
-
 (defun pk--olivetti-sync-mode-line ()
   "Hide the mode line while `olivetti-mode' is on, restore it when off."
-  (hide-mode-line-mode (if olivetti-mode 1 -1)))
+  (mode-line-invisible-mode (if olivetti-mode 1 -1)))
 
 (defun pk--org-present-start ()
   "Enlarge text and hide distractions for an `org-present' session."
@@ -342,7 +340,7 @@ buffer's own when it has one (envrc)."
   (org-present-hide-cursor)
   (org-present-read-only)
   (olivetti-mode 1)
-  (hide-mode-line-mode 1))
+  (mode-line-invisible-mode 1))
 
 (defun pk--org-present-quit ()
   "Undo `pk--org-present-start'."
@@ -352,7 +350,7 @@ buffer's own when it has one (envrc)."
   (setq-local cursor-type t)
   (org-present-read-write)
   (olivetti-mode -1)
-  (hide-mode-line-mode -1))
+  (mode-line-invisible-mode -1))
 
 (use-package org-present
   :commands org-present
@@ -380,7 +378,10 @@ buffer's own when it has one (envrc)."
   (add-hook 'enable-theme-functions #'pk--apply-solaire-faces)
   (solaire-global-mode +1))
 
+;; The copy bundled with Emacs.  It lives in etc/themes, off `load-path',
+;; hence `require-theme' below.
 (use-package modus-themes
+  :ensure nil
   :bind (("C-c t t" . modus-themes-toggle))
   :custom
   (modus-themes-mixed-fonts t)
@@ -394,6 +395,7 @@ buffer's own when it has one (envrc)."
           (6 . (variable-pitch 1.3))
           (7 . (variable-pitch 1.2))))
   :init
+  (require-theme 'modus-themes)
   (load-theme 'modus-vivendi :no-confirm)
   (defun pk--apply-ui-padding (&rest _)
     "Apply padding to mode-line and tab-bar faces based on current theme colors."
@@ -627,7 +629,7 @@ of the bar, so it has to be the bar's own.")
   :custom
   (yas-new-snippet-default "\
 # -*- mode: snippet -*-
-# uuid: `(uuidgen-4)`
+# uuid: `(org-id-uuid)`
 # name: $1
 # key: ${2:${1:$(yas--key-from-desc yas-text)}}
 # --
@@ -635,8 +637,6 @@ $0`(yas-escape-text yas-selected-text)`")
   :config
   (yas-global-mode t)
   (yas-reload-all))
-
-(use-package uuidgen)
 
 ;; BlueZ over D-Bus: M-x bluetooth-list-devices
 (use-package bluetooth)
@@ -946,6 +946,8 @@ $0`(yas-escape-text yas-selected-text)`")
   :hook (toml-ts-mode . eglot-ensure))
 
 ;;;;; Web
+;; Not the built-in php-ts-mode: its indentation does not nest PHP control
+;; tags with the HTML around them, so it mangles Magento templates.
 (use-package web-mode
   :mode "\\.phtml\\'"
   :config
@@ -1155,17 +1157,14 @@ document.addEventListener('DOMContentLoaded', () => {
   :hook ((org-mode . org-modern-mode)
          (org-agenda-finalize . org-modern-agenda)))
 
-(use-package websocket)
-
 (use-package org-roam-ui
-  :after (org-roam websocket))
+  :after org-roam)
 
 (use-package async
   :after dired
   :demand t
   :config
-  (dired-async-mode 1)
-  (async-bytecomp-package-mode 1))
+  (dired-async-mode 1))
 
 ;;;; CSV
 
