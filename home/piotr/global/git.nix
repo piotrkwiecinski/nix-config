@@ -164,6 +164,8 @@
 
       "auth.json"
 
+      "*.log"
+
       "*.elc"
       ".dir-locals.el"
 
