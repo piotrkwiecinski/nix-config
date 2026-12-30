@@ -8,6 +8,7 @@
   imports = [
     ./git.nix
     ../features/cargo-clean-all.nix
+    ../features/cargo-config.nix
   ];
 
   # nixpkgs (overlays, unfree) comes from the system: home-manager runs as a
